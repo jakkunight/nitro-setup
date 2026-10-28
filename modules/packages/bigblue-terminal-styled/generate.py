@@ -32,6 +32,7 @@ def set_names(font, family, psbase, style, bold, italic):
 
 def make_style(src, family, psbase, style, bold, italic, outdir):
     font = fontforge.open(src)
+    src_widths = {g.glyphname: g.width for g in font.glyphs()}
     font.layers[1].is_quadratic = False
     select_text(font)
     if italic:
@@ -40,6 +41,10 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
         font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
     else:
         font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
+    for g in font.glyphs():
+        width = src_widths.get(g.glyphname)
+        if width is not None:
+            g.width = width
     font.layers[1].is_quadratic = True
     set_names(font, family, psbase, style, bold, italic)
     out = os.path.join(outdir, f"{psbase}-{style.replace(' ', '')}.ttf")
