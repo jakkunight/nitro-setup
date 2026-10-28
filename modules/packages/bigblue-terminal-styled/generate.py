@@ -1,10 +1,10 @@
 import fontforge
 import os
 import re
-import shutil
 import sys
 
-BOLD_STROKE = 45
+THIN_STROKE = -20
+BOLD_STROKE = 60
 ITALIC_ANGLE = 11
 TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
 
@@ -37,7 +37,9 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
     if italic:
         font.italicize(ITALIC_ANGLE)
     if bold:
-        font.changeWeight(BOLD_STROKE, "LCG", 0, 0, "auto")
+        font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
+    else:
+        font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
     font.layers[1].is_quadratic = True
     set_names(font, family, psbase, style, bold, italic)
     out = os.path.join(outdir, f"{psbase}-{style.replace(' ', '')}.ttf")
@@ -52,11 +54,8 @@ def process(src, outdir):
     psbase = re.sub(r"-Regular$", "", font.fontname)
     font.close()
 
-    regular = os.path.join(outdir, f"{psbase}-Regular.ttf")
-    shutil.copyfile(src, regular)
-    print(regular)
-
     for style, bold, italic in (
+        ("Regular", False, False),
         ("Bold", True, False),
         ("Italic", False, True),
         ("Bold Italic", True, True),
