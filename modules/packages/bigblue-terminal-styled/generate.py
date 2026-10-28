@@ -3,9 +3,9 @@ import os
 import re
 import sys
 
-THIN_STROKE = -20
-BOLD_STROKE = 25
-ITALIC_ANGLE = 11
+THIN_STROKE = -25
+BOLD_STROKE = 15
+ITALIC_ANGLE = 10
 TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
 
 
@@ -39,7 +39,7 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
         font.italicize(ITALIC_ANGLE)
     if bold:
         font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
-    else:
+    elif not italic:
         font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
     for g in font.glyphs():
         width = src_widths.get(g.glyphname)
