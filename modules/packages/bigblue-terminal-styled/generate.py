@@ -4,7 +4,7 @@ import re
 import sys
 
 THIN_STROKE = -20
-BOLD_STROKE = 60
+BOLD_STROKE = 110
 ITALIC_ANGLE = 11
 TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
 
