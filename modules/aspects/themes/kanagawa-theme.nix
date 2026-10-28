@@ -59,16 +59,16 @@ in
           image = "${wallpaper}";
           fonts = {
             serif = {
-              package = pkgs.nerd-fonts.hack;
-              name = "Hack Nerd Font";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
               # name = "GenshinImpact";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.hack;
-              name = "Hack Nerd Font Mono";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             emoji = {
@@ -143,15 +143,15 @@ in
           image = "${wallpaper}";
           fonts = {
             serif = {
-              package = pkgs.nerd-fonts.hack;
-              name = "Hack Nerd Font";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.hack;
-              name = "Hack Nerd Font Mono";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             emoji = {

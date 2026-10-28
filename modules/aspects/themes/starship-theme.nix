@@ -56,15 +56,15 @@ in
           image = "${wallpaper}";
           fonts = {
             serif = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontPropo";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontMono";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             emoji = {
@@ -139,15 +139,15 @@ in
           image = "${wallpaper}";
           fonts = {
             serif = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontPropo";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontMono";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             emoji = {

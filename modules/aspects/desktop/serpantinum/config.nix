@@ -100,7 +100,7 @@ in
           };
 
           theme = {
-            fontFamily = "Mononoki Nerd Font";
+            fontFamily = "mononoki";
             borderRadius = 12;
             matugen = true;
           };

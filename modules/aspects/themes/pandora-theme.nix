@@ -85,15 +85,15 @@ in
           }/share/wallpapers/wanderer-traditional-japanese-picture.jpg";
           fonts = {
             serif = {
-              package = inputs.genshin-font.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              name = "GenshinImpact";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.caskaydia-mono;
-              name = "CaskaydiaMonoNerdFontPropo";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             emoji = {
@@ -141,15 +141,15 @@ in
           }/share/wallpapers/wanderer-traditional-japanese-picture.jpg";
           fonts = {
             serif = {
-              package = inputs.genshin-font.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              name = "GenshinImpact";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontPropo";
+              package = self.packages.${pkgs.stdenv.hostPlatform.system}.bigblue-terminal-styled;
+              name = "BigBlue TerminalPlus";
             };
 
             emoji = {

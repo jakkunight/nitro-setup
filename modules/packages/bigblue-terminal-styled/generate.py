@@ -1,0 +1,77 @@
+import fontforge
+import os
+import re
+import shutil
+import sys
+
+BOLD_STROKE = 45
+ITALIC_ANGLE = 11
+TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
+
+
+def select_text(font):
+    font.selection.none()
+    first = True
+    for start, end in TEXT_RANGES:
+        font.selection.select(("ranges", None if first else "more"), start, end)
+        first = False
+
+
+def set_names(font, family, psbase, style, bold, italic):
+    font.familyname = family
+    font.fullname = family if style == "Regular" else f"{family} {style}"
+    font.fontname = f"{psbase}-{style.replace(' ', '')}"
+    font.appendSFNTName("English (US)", "SubFamily", style)
+    font.appendSFNTName("English (US)", "Preferred Family", family)
+    font.appendSFNTName("English (US)", "Preferred Styles", style)
+    font.os2_weight = 700 if bold else 400
+    font.macstyle = (1 if bold else 0) | (2 if italic else 0)
+    font.os2_stylemap = (32 if bold else 0) | (1 if italic else 0)
+    font.italicangle = -ITALIC_ANGLE if italic else 0
+
+
+def make_style(src, family, psbase, style, bold, italic, outdir):
+    font = fontforge.open(src)
+    font.layers[1].is_quadratic = False
+    select_text(font)
+    if italic:
+        font.italicize(ITALIC_ANGLE)
+    if bold:
+        font.changeWeight(BOLD_STROKE, "LCG", 0, 0, "auto")
+    font.layers[1].is_quadratic = True
+    set_names(font, family, psbase, style, bold, italic)
+    out = os.path.join(outdir, f"{psbase}-{style.replace(' ', '')}.ttf")
+    font.generate(out)
+    font.close()
+    print(out)
+
+
+def process(src, outdir):
+    font = fontforge.open(src)
+    family = font.familyname
+    psbase = re.sub(r"-Regular$", "", font.fontname)
+    font.close()
+
+    regular = os.path.join(outdir, f"{psbase}-Regular.ttf")
+    shutil.copyfile(src, regular)
+    print(regular)
+
+    for style, bold, italic in (
+        ("Bold", True, False),
+        ("Italic", False, True),
+        ("Bold Italic", True, True),
+    ):
+        make_style(src, family, psbase, style, bold, italic, outdir)
+
+
+def main():
+    inputs = os.environ["BIGBLUE_INPUTS"].split()
+    outdir = os.environ["BIGBLUE_OUT"]
+    os.makedirs(outdir, exist_ok=True)
+    for src in inputs:
+        process(src, outdir)
+    print(f"generated {len(inputs) * 4} font files", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

@@ -92,8 +92,8 @@ in
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.caskaydia-mono;
-              name = "CaskaydiaMonoNerdFontPropo";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             emoji = {
@@ -148,8 +148,8 @@ in
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.mononoki;
-              name = "MononokiNerdFontPropo";
+              package = pkgs.mononoki;
+              name = "mononoki";
             };
 
             emoji = {

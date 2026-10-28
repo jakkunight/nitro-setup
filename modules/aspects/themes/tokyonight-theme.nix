@@ -3,6 +3,15 @@ let
   wallpaper = "wanderer-scaramouche-aranaras-wallpaper.jpg";
   # wallpaper = "";
   # wallpaper = "AthenaOS-wallpaper.png";
+  # The upstream Cascadia Code release bundles NF/PL variants; drop them so only
+  # the plain families are installed.
+  cascadiaCode =
+    pkgs:
+    pkgs.cascadia-code.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        find $out/share/fonts -type f \( -name '*NF-*' -o -name '*PL-*' \) -delete
+      '';
+    });
 in
 {
   inputs,
@@ -56,8 +65,8 @@ in
           }/share/wallpapers/${wallpaper}";
           fonts = {
             serif = {
-              package = pkgs.nerd-fonts.caskaydia-cove;
-              name = "CaskaydiaCove Nerd Font Propo";
+              package = cascadiaCode pkgs;
+              name = "Cascadia Code";
               # package = inputs.genshin-font.packages.${pkgs.stdenv.hostPlatform.system}.default;
               # name = "GenshinImpact";
             };
@@ -65,8 +74,8 @@ in
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.caskaydia-cove;
-              name = "CaskaydiaCove Nerd Font Mono";
+              package = cascadiaCode pkgs;
+              name = "Cascadia Code";
             };
 
             emoji = {
@@ -138,15 +147,15 @@ in
             serif = {
               # package = inputs.genshin-font.packages.${pkgs.stdenv.hostPlatform.system}.default;
               # name = "GenshinImpact";
-              package = pkgs.nerd-fonts.caskaydia-cove;
-              name = "CaskaydiaCove Nerd Font Propo";
+              package = cascadiaCode pkgs;
+              name = "Cascadia Code";
             };
 
             sansSerif = config.stylix.fonts.serif;
 
             monospace = {
-              package = pkgs.nerd-fonts.caskaydia-cove;
-              name = "CaskaydiaCove Nerd Font Mono";
+              package = cascadiaCode pkgs;
+              name = "Cascadia Code";
             };
 
             emoji = {
