@@ -5,7 +5,7 @@ import sys
 
 THIN_STROKE = -25
 BOLD_STROKE = 15
-ITALIC_ANGLE = 10
+ITALIC_ANGLE = -10
 TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
 
 
@@ -27,7 +27,7 @@ def set_names(font, family, psbase, style, bold, italic):
     font.os2_weight = 700 if bold else 400
     font.macstyle = (1 if bold else 0) | (2 if italic else 0)
     font.os2_stylemap = (32 if bold else 0) | (1 if italic else 0)
-    font.italicangle = -ITALIC_ANGLE if italic else 0
+    font.italicangle = ITALIC_ANGLE if italic else 0
 
 
 def make_style(src, family, psbase, style, bold, italic, outdir):
