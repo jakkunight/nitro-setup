@@ -1,4 +1,5 @@
 import fontforge
+import math
 import os
 import re
 import sys
@@ -15,6 +16,33 @@ def select_text(font):
     for start, end in TEXT_RANGES:
         font.selection.select(("ranges", None if first else "more"), start, end)
         first = False
+
+
+def shear_font(font):
+    # Shear to the right so glyphs stay inside their cell (no terminal
+    # clipping). Full-width line/block glyphs are left upright, and sheared
+    # glyphs are compressed horizontally just enough to fit the cell.
+    t = math.tan(math.radians(abs(ITALIC_ANGLE)))
+    sheared = []
+    adv = max(g.width for g in font.glyphs() if g.unicode == 0x0020 or g.glyphname == "I")
+    threshold = adv * 0.97
+    for g in font.glyphs():
+        if g.unicode is None or not (0x0000 <= g.unicode <= 0x2FFF or 0xFB00 <= g.unicode <= 0xFB06):
+            continue
+        bb = g.boundingBox()
+        if bb[2] - bb[0] >= threshold:
+            continue
+        for cp in g.layers[1]:
+            for p in cp:
+                p.x += t * p.y
+        sheared.append(g)
+    max_x = max((g.boundingBox()[2] for g in sheared), default=0)
+    scale = min(1.0, adv / max_x)
+    if scale < 1.0:
+        for g in sheared:
+            for cp in g.layers[1]:
+                for p in cp:
+                    p.x *= scale
 
 
 def set_names(font, family, psbase, style, bold, italic):
@@ -39,8 +67,10 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
         font.italicize(ITALIC_ANGLE)
     if bold:
         font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
-    elif not italic:
+    else:
         font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
+    if italic:
+        shear_font(font)
     for g in font.glyphs():
         width = src_widths.get(g.glyphname)
         if width is not None:
