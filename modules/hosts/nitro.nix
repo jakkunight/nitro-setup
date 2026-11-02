@@ -6,8 +6,13 @@
   ...
 }:
 {
-  den.hosts.x86_64-linux.nitro.users.jakku = {
-    classes = [ "user" ];
+  den.hosts.x86_64-linux.nitro.users = {
+    jakku = {
+      classes = [ "user" ];
+    };
+    manechka = {
+      classes = [ "user" ];
+    };
   };
 
   den.aspects.nitro = {
@@ -56,6 +61,9 @@
                 haveged
                 silent-sddm
                 nightmare-desktop
+                sshd
+                wireguard-nitro-server
+                tailscale
                 # wireguard-client
                 # remote-deploy-client
               ]
