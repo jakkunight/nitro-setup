@@ -21,7 +21,7 @@ in
       let
         wallpaper = "${
           self.packages.${pkgs.stdenv.hostPlatform.system}.wanderer-wallpapers
-        }/share/wallpapers/wanderer-scaramouche-aranaras-wallpaper.jpg";
+        }/share/wallpapers/wallpaper-kanagawa.jpg";
       in
       {
         imports =
