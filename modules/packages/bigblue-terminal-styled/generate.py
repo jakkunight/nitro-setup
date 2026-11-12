@@ -8,7 +8,49 @@ import sys
 THIN_STROKE = -25
 BOLD_STROKE = 15
 ITALIC_ANGLE = -10
-TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
+
+# Unicode blocks covered by BigBlue Terminal:
+#   Basic Latin, Latin Extended-A/B, IPA Extensions
+#   Combining Diacritical Marks (for accented chars)
+#   Greek & Coptic, Cyrillic, Hebrew, Arabic
+#   Block Elements, Geometric Shapes, Box Drawing
+#   Supplemental Arrows, Dingbats, Misc Technical
+#   Enclosed Alphanumerics, Braille Patterns
+#   Mathematical Operators (partial)
+TEXT_RANGES = (
+    (0x0000, 0x007F),      # Basic Latin
+    (0x0080, 0x00FF),      # Latin-1 Supplement
+    (0x0100, 0x017F),      # Latin Extended-A
+    (0x0180, 0x024F),      # Latin Extended-B
+    (0x0250, 0x02AF),      # IPA Extensions
+    (0x0300, 0x036F),      # Combining Diacritical Marks
+    (0x0370, 0x03FF),      # Greek & Coptic
+    (0x0400, 0x04FF),      # Cyrillic
+    (0x0590, 0x05FF),      # Hebrew
+    (0x0600, 0x06FF),      # Arabic
+    (0x2010, 0x2027),      # Punctuation (includes dashes, quotes)
+    (0x2030, 0x203F),      # General Punctuation extensions
+    (0x2040, 0x2055),      # Punctuation extensions
+    (0x2070, 0x209F),      # Superscripts & Subscripts
+    (0x2150, 0x2189),      # Numbers
+    (0x2200, 0x22FF),      # Mathematical Operators (partial)
+    (0x2300, 0x230F),      # Mechanical Parts (arrows/symbols)
+    (0x2320, 0x2329),      # Misc symbols
+    (0x2500, 0x257F),      # Box Drawing + Block Elements
+    (0x2580, 0x259F),      # Block Elements continued
+    (0x25A0, 0x25FF),      # Geometric Shapes + Misc Symbols
+    (0x2600, 0x26FF),      # Misc Symbols (includes weather, astro)
+    (0x2700, 0x274F),      # Dingbats
+    (0x2750, 0x27BF),      # More Dingbats + Misc Technical
+    (0x2800, 0x28FF),      # Braille Patterns
+    (0xFB00, 0xFB06),      # Arabic Ligatures (limited)
+)
+
+
+def is_text_glyph(g):
+    return g.unicode is not None and any(
+        start <= g.unicode <= end for start, end in TEXT_RANGES
+    )
 
 
 def select_text(font):
@@ -21,26 +63,40 @@ def select_text(font):
 
 def shear_font(font):
     # Shear to the right so glyphs stay inside their cell (no terminal
-    # clipping). Box-drawing and block/shade glyphs (U+2500..U+259F, also
-    # powerline) are left upright so they still tile seamlessly; sheared
-    # glyphs are squeezed horizontally just enough to fit the cell.
+    # clipping). Block drawing, box-drawing, geometric shapes, braille,
+    # mathematical operators, and powerline symbols are left upright so they
+    # still tile seamlessly; sheared glyphs are squeezed horizontally just
+    # enough to fit the cell.
     # Point edits through contour/layer objects do not persist; glyph.transform
     # is the reliable way to mutate outline geometry.
     t = math.tan(math.radians(abs(ITALIC_ANGLE)))
-    ups = [g.glyphname for g in font.glyphs()
-           if g.unicode is not None
-           and (0x2500 <= g.unicode <= 0x259F or 0xE0B0 <= g.unicode <= 0xE0BF)]
-    excl = set(ups)
+
+    # Glyphs that should NOT be sheared (must remain upright for terminal)
+    NO_SHEAR_RANGES = (
+        (0x2500, 0x257F),  # Box Drawing + Block Elements
+        (0x2580, 0x259F),  # Block Elements continued
+        (0x25A0, 0x25FF),  # Geometric Shapes + Misc Symbols
+        (0x2600, 0x26FF),  # Misc Symbols (weather, astro, etc.)
+        (0x2700, 0x274F),  # Dingbats
+        (0x2800, 0x28FF),  # Braille Patterns
+        (0xE000, 0xE0AA),  # Nerd Font Powerline symbols
+        (0xE0B0, 0xE0BF),  # Nerd Font symbols part 2
+    )
+    excl = set(g.glyphname for g in font.glyphs()
+               if g.unicode is not None
+               and any(start <= g.unicode <= end for start, end in NO_SHEAR_RANGES))
+
+    # Find full-width cell advance width
     adv = None
     for g in font.glyphs():
         if g.unicode == 0x0020 or g.glyphname == "I":
             adv = max(adv or 0, g.width)
     if adv is None:
         return
+
+    # Shear only text glyphs that aren't excluded
     for gname in [g.glyphname for g in font.glyphs()
-                  if g.unicode is not None
-                  and (0x0000 <= g.unicode <= 0x2FFF or 0xFB00 <= g.unicode <= 0xFB06)
-                  and g.glyphname not in excl]:
+                  if is_text_glyph(g) and g.glyphname not in excl]:
         g = font[gname]
         g.transform(psMat.skew(t))
         # Per-glyph fit: squeeze the widest sheared glyph just enough to stay
