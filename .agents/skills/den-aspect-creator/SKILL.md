@@ -11,24 +11,32 @@ description: Create and manage Den Framework aspects for NixOS, nix-Darwin, and 
 
 ## Description
 
-A Pi coding agent skill for creating and managing Den Framework aspects for NixOS, nix-Darwin, and home-manager configurations. Aspects are composable configuration units that bundle modules for one or more Nix classes in a single attrset, enabling feature-first, cross-platform configuration.
+A Pi coding agent skill for creating and managing Den Framework aspects for
+NixOS, nix-Darwin, and home-manager configurations. Aspects are composable
+configuration units that bundle modules for one or more Nix classes in a single
+attrset, enabling feature-first, cross-platform configuration.
 
 ## Purpose
 
 This skill enables the Pi coding agent to:
 
-- Create well-structured Den aspects that work across NixOS, Darwin, and home-manager
+- Create well-structured Den aspects that work across NixOS, Darwin, and
+  home-manager
 - Compose aspects using `includes` (DAG edges) for dependency management
-- Use parametric aspect functions that react to available context (host, user, pkgs, etc.)
+- Use parametric aspect functions that react to available context (host, user,
+  pkgs, etc.)
 - Bundle platform-specific configuration under a single feature umbrella
 - Follow Den Framework best practices for aspect organization
 
 ## Use Cases
 
-1. **System-level features**: Configure NixOS packages, services, and hardware settings
+1. **System-level features**: Configure NixOS packages, services, and hardware
+   settings
 2. **User-level features**: Configure home-manager applications and dotfiles
-3. **Cross-platform features**: Configure the same feature across NixOS, Darwin, and HM simultaneously
-4. **Conditional features**: Activate configuration based on host attributes (GPU type, OS, etc.)
+3. **Cross-platform features**: Configure the same feature across NixOS, Darwin,
+   and HM simultaneously
+4. **Conditional features**: Activate configuration based on host attributes
+   (GPU type, OS, etc.)
 5. **Feature composition**: Build complex features from simpler reusable aspects
 
 ## Key Den Framework Concepts
@@ -49,35 +57,38 @@ den.aspects.my-feature = { host, user, pkgs, lib, ... }: {
 
 Aspects use class keys to deliver configuration to specific Nix classes:
 
-| Key | Target |
-|-----|--------|
-| `nixos` | NixOS system configuration |
-| `darwin` | nix-darwin system configuration |
+| Key           | Target                          |
+| ------------- | ------------------------------- |
+| `nixos`       | NixOS system configuration      |
+| `darwin`      | nix-darwin system configuration |
 | `homeManager` | Home Manager user configuration |
-| Custom | Via `den.batteries.forward` |
+| Custom        | Via `den.batteries.forward`     |
 
 ### 3. Aspect Keys
 
-| Key | Type | Purpose |
-|-----|------|---------|
-| `<class>` | module / config | Config merged into entities of that class |
-| `includes` | `listOf provider` | Providers pulled into this aspect |
-| `excludes` | `listOf provider` | Aspects excluded from this subtree |
-| `provides` / `_` | submodule | Legacy sub-aspect namespace |
-| `policies` | policy registry | Named policy functions |
-| `meta` | submodule | Attached metadata |
-| `classes` | `lazyAttrsOf raw` | Class schemas declared |
-| `name` / `description` | `str` | Aspect name and description |
+| Key                    | Type              | Purpose                                   |
+| ---------------------- | ----------------- | ----------------------------------------- |
+| `<class>`              | module / config   | Config merged into entities of that class |
+| `includes`             | `listOf provider` | Providers pulled into this aspect         |
+| `excludes`             | `listOf provider` | Aspects excluded from this subtree        |
+| `provides` / `_`       | submodule         | Legacy sub-aspect namespace               |
+| `policies`             | policy registry   | Named policy functions                    |
+| `meta`                 | submodule         | Attached metadata                         |
+| `classes`              | `lazyAttrsOf raw` | Class schemas declared                    |
+| `name` / `description` | `str`             | Aspect name and description               |
 
 ### 4. Static vs Parametric Includes
 
 - **Static (plain attrset)**: `{ nixos.foo = ...; }` - emitted unconditionally
-- **Static (aspect leaf)**: `{class, aspect-chain}: { ${class}.foo = ...; }` - gets class context
-- **Parametric (function)**: `{ host, user }: { ${host.class}.foo = ...; }` - deferred per context
+- **Static (aspect leaf)**: `{class, aspect-chain}: { ${class}.foo = ...; }` -
+  gets class context
+- **Parametric (function)**: `{ host, user }: { ${host.class}.foo = ...; }` -
+  deferred per context
 
 ### 5. Context-Driven Dispatch
 
-Aspects declare needed context via function parameters. Den's effects pipeline injects the right values:
+Aspects declare needed context via function parameters. Den's effects pipeline
+injects the right values:
 
 ```nix
 den.aspects.my-feature = { host, user, pkgs, lib, ... }: {
@@ -104,7 +115,8 @@ den.aspects.my-feature = {
 
 ### 7. Nested Aspects
 
-Any key on an aspect that is not a class key or structural key is itself an aspect:
+Any key on an aspect that is not a class key or structural key is itself an
+aspect:
 
 ```nix
 den.aspects.gpu = { host, ... }:
@@ -455,6 +467,7 @@ den.default.includes = [ den.batteries.define-user ];
 ### When to Use This Skill
 
 Use this skill when:
+
 1. Creating a new feature aspect for NixOS, Darwin, or home-manager
 2. Refactoring existing NixOS configuration into Den aspects
 3. Adding cross-platform configuration (same feature on multiple platforms)
@@ -465,7 +478,8 @@ Use this skill when:
 
 1. **Identify the feature**: What configuration does this aspect provide?
 2. **Determine target platforms**: NixOS, Darwin, home-manager, or all?
-3. **Define context needs**: What context does the aspect need (host, user, pkgs)?
+3. **Define context needs**: What context does the aspect need (host, user,
+   pkgs)?
 4. **Create the aspect**: Write the aspect function with class keys
 5. **Add includes**: List any dependent aspects
 6. **Register on host**: Include the aspect in the host's aspect tree
@@ -492,16 +506,20 @@ den.aspects.<host-name>.includes = [ den.aspects.<feature-name> ];
 ### When to Create Nested Sub-aspects
 
 Create nested sub-aspects when:
-- A feature has multiple mutually exclusive implementations (editor: vscode vs helix)
+
+- A feature has multiple mutually exclusive implementations (editor: vscode vs
+  helix)
 - You want to organize related configuration hierarchically
 - Different sub-features have different context requirements
 
 ### Aspect Naming Conventions
 
 - Use kebab-case for aspect names: `den.aspects.git-config`
-- Use descriptive names that indicate the feature: `den.aspects.docker`, `den.aspects.gpu-config`
+- Use descriptive names that indicate the feature: `den.aspects.docker`,
+  `den.aspects.gpu-config`
 - Avoid generic names: `den.aspects.config` (too vague)
-- Use prefix patterns for related aspects: `den.aspects.editor.vscode`, `den.aspects.editor.helix`
+- Use prefix patterns for related aspects: `den.aspects.editor.vscode`,
+  `den.aspects.editor.helix`
 
 ## Related Skills
 

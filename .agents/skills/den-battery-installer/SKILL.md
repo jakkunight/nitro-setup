@@ -9,7 +9,11 @@ description: Install and configure Den Framework batteries (reusable aspect prov
 
 ## Purpose
 
-This skill guides the Pi coding agent in installing, configuring, and composing Den Framework batteries — reusable aspect providers that extend entity behavior without coupling. Batteries are the primary mechanism for adding cross-cutting concerns (user management, hostname setup, package licensing, environment integrations) to Den configurations.
+This skill guides the Pi coding agent in installing, configuring, and composing
+Den Framework batteries — reusable aspect providers that extend entity behavior
+without coupling. Batteries are the primary mechanism for adding cross-cutting
+concerns (user management, hostname setup, package licensing, environment
+integrations) to Den configurations.
 
 ## Use Cases
 
@@ -26,71 +30,79 @@ This skill guides the Pi coding agent in installing, configuring, and composing 
 
 ### 1. Batteries as Reusable Providers
 
-Batteries live under `den.batteries` (also accessible via `den.provides` and `den._`). They are composable units that can be included in `den.default.includes`, `den.schema.host.includes`, or directly on host/user aspects.
+Batteries live under `den.batteries` (also accessible via `den.provides` and
+`den._`). They are composable units that can be included in
+`den.default.includes`, `den.schema.host.includes`, or directly on host/user
+aspects.
 
 ### 2. Opt-in vs Auto-activated Batteries
 
 - **Opt-in batteries** must be explicitly included in `includes` lists
-- **Auto-activated batteries** activate automatically when their corresponding class is present (e.g., `nixos`, `user`, `homeManager`)
+- **Auto-activated batteries** activate automatically when their corresponding
+  class is present (e.g., `nixos`, `user`, `homeManager`)
 
 ### 3. Batteries as Functions
 
-Many batteries are factory functions that accept parameters (e.g., shell name, package list, user name) and return a provider module.
+Many batteries are factory functions that accept parameters (e.g., shell name,
+package list, user name) and return a provider module.
 
 ### 4. The Forward Battery
 
-The `den.batteries.forward` battery is a generic forwarding primitive that routes content from one class to another. It is the foundation for custom class forwarding.
+The `den.batteries.forward` battery is a generic forwarding primitive that
+routes content from one class to another. It is the foundation for custom class
+forwarding.
 
 ### 5. Import-tree Battery
 
-`den.batteries.import-tree` recursively imports `.nix` files by directory name, enabling modular configuration organization.
+`den.batteries.import-tree` recursively imports `.nix` files by directory name,
+enabling modular configuration organization.
 
 ## Battery Reference
 
 ### User Management
 
-| Battery | Description | Usage |
-|---------|-------------|-------|
-| `den.batteries.define-user` | Creates OS-level user accounts with home directory | `den.default.includes = [ den.batteries.define-user ];` |
-| `den.batteries.primary-user` | Marks a user as primary (admin-level) user | `den.aspects.alice.includes = [ den.batteries.primary-user ];` |
-| `den.batteries.user-shell` | Sets user's login shell at OS and HM levels | `den.batteries.user-shell "fish"` |
-| `den.batteries.tty-autologin` | Configures automatic TTY1 login on NixOS | `den.batteries.tty-autologin "alice"` |
-| `den.batteries.vm-autologin` | Configures automatic TTY1 login on NixOS VMs | `den.batteries.vm-autologin "alice"` |
-| `den.batteries.host-aspects` | Projects user-relevant classes from host's aspect tree onto users | `den.aspects.tux.includes = [ den.batteries.host-aspects ];` |
+| Battery                       | Description                                                       | Usage                                                          |
+| ----------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| `den.batteries.define-user`   | Creates OS-level user accounts with home directory                | `den.default.includes = [ den.batteries.define-user ];`        |
+| `den.batteries.primary-user`  | Marks a user as primary (admin-level) user                        | `den.aspects.alice.includes = [ den.batteries.primary-user ];` |
+| `den.batteries.user-shell`    | Sets user's login shell at OS and HM levels                       | `den.batteries.user-shell "fish"`                              |
+| `den.batteries.tty-autologin` | Configures automatic TTY1 login on NixOS                          | `den.batteries.tty-autologin "alice"`                          |
+| `den.batteries.vm-autologin`  | Configures automatic TTY1 login on NixOS VMs                      | `den.batteries.vm-autologin "alice"`                           |
+| `den.batteries.host-aspects`  | Projects user-relevant classes from host's aspect tree onto users | `den.aspects.tux.includes = [ den.batteries.host-aspects ];`   |
 
 ### System Configuration
 
-| Battery | Description | Usage |
-|---------|-------------|-------|
-| `den.batteries.hostname` | Sets system hostname from `den.hosts.<name>.hostName` | `den.default.includes = [ den.batteries.hostname ];` |
-| `den.batteries.flake-scope` | Exposes `lib`, `inputs`, and `den` to aspect functions | `den.default.includes = [ den.batteries.flake-scope ];` |
-| `den.batteries.inputs'` | Provides `inputs'` (flake's inputs with system pre-selected) | `den.default.includes = [ den.batteries.inputs' ];` |
-| `den.batteries.self'` | Provides `self'` (flake's self outputs with system pre-selected) | `den.default.includes = [ den.batteries.self' ];` |
+| Battery                     | Description                                                      | Usage                                                   |
+| --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
+| `den.batteries.hostname`    | Sets system hostname from `den.hosts.<name>.hostName`            | `den.default.includes = [ den.batteries.hostname ];`    |
+| `den.batteries.flake-scope` | Exposes `lib`, `inputs`, and `den` to aspect functions           | `den.default.includes = [ den.batteries.flake-scope ];` |
+| `den.batteries.inputs'`     | Provides `inputs'` (flake's inputs with system pre-selected)     | `den.default.includes = [ den.batteries.inputs' ];`     |
+| `den.batteries.self'`       | Provides `self'` (flake's self outputs with system pre-selected) | `den.default.includes = [ den.batteries.self' ];`       |
 
 ### Package Licensing
 
-| Battery | Description | Usage |
-|---------|-------------|-------|
-| `den.batteries.unfree` | Allows specific unfree packages | `den.batteries.unfree [ "nvidia-x11" "steam" ]` |
-| `den.batteries.insecure` | Allows specific insecure packages | `den.batteries.insecure [ "openssl-1.1.1w" ]` |
+| Battery                  | Description                       | Usage                                           |
+| ------------------------ | --------------------------------- | ----------------------------------------------- |
+| `den.batteries.unfree`   | Allows specific unfree packages   | `den.batteries.unfree [ "nvidia-x11" "steam" ]` |
+| `den.batteries.insecure` | Allows specific insecure packages | `den.batteries.insecure [ "openssl-1.1.1w" ]`   |
 
 ### Module Organization
 
-| Battery | Description | Usage |
-|---------|-------------|-------|
-| `den.batteries.forward` | Generic forwarding primitive for custom classes | See forward battery section |
+| Battery                                   | Description                                        | Usage                                                                               |
+| ----------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `den.batteries.forward`                   | Generic forwarding primitive for custom classes    | See forward battery section                                                         |
 | `den.batteries.import-tree.provides.host` | Recursively imports `.nix` files by directory name | `den.schema.host.includes = [ (den.batteries.import-tree.provides.host ./hosts) ];` |
 
 ### Auto-activated Batteries
 
-| Class | Description |
-|-------|-------------|
-| `os` | Routes `os` class content to host's OS class (`nixos`/`darwin`) |
-| `user` | Forwards settings into `users.users.<userName>` at OS level |
-| `homeManager` | Integrates home-manager as a user environment class |
-| `hjem` | Integrates hjem as an alternative home environment |
-| `maid` | Integrates nix-maid as an alternative home environment (NixOS only) |
-| `wsl` | Enables WSL support on NixOS when `host.wsl.enable = true` |
+| Class         | Description                                                         |
+| ------------- | ------------------------------------------------------------------- |
+| `os`          | Routes `os` class content to host's OS class (`nixos`/`darwin`)     |
+| `user`        | Forwards settings into `users.users.<userName>` at OS level         |
+| `homeManager` | Integrates home-manager as a user environment class                 |
+| `hjem`        | Integrates hjem as an alternative home environment                  |
+| `maid`        | Integrates nix-maid as an alternative home environment (NixOS only) |
+| `wsl`         | Enables WSL support on NixOS when `host.wsl.enable = true`          |
 
 ## Example Nix Code Snippets
 
@@ -249,6 +261,7 @@ in {
 ```
 
 Directory structure:
+
 ```
 hosts/
 ├── laptop.nix    → imported as den.hosts.x86_64-linux.laptop
@@ -331,7 +344,8 @@ hosts/
 
 ### 1. Always Include Required Batteries
 
-Missing batteries cause silent failures. Always include batteries that your configuration depends on:
+Missing batteries cause silent failures. Always include batteries that your
+configuration depends on:
 
 ```nix
 # WRONG - users won't be created
@@ -344,7 +358,8 @@ den.hosts.x86_64-linux.laptop.users.alice = { };
 
 ### 2. Use `den.default` for Shared Configuration
 
-Put batteries and shared settings in `den.default` so they apply to all entities:
+Put batteries and shared settings in `den.default` so they apply to all
+entities:
 
 ```nix
 den.default = {
@@ -494,6 +509,7 @@ in {
 ### When to Use This Skill
 
 Use this skill when:
+
 1. Adding user account management to a Den configuration
 2. Setting up hostname configuration from Den entity data
 3. Integrating home-manager or alternative home environments
@@ -514,20 +530,30 @@ Use this skill when:
 
 ### Common Pitfalls
 
-1. **Forgetting to include `define-user`**: Users won't be created without this battery
-2. **Missing `homeManager` class**: Home Manager won't activate without the class
-3. **Not invoking parameterized batteries**: Batteries like `user-shell` are functions — call them
-4. **Wrong scope for batteries**: Some batteries must be in `den.default`, not on individual aspects
-5. **Missing `flake-scope`**: Aspect functions can't access `lib` or `inputs` without this battery
+1. **Forgetting to include `define-user`**: Users won't be created without this
+   battery
+2. **Missing `homeManager` class**: Home Manager won't activate without the
+   class
+3. **Not invoking parameterized batteries**: Batteries like `user-shell` are
+   functions — call them
+4. **Wrong scope for batteries**: Some batteries must be in `den.default`, not
+   on individual aspects
+5. **Missing `flake-scope`**: Aspect functions can't access `lib` or `inputs`
+   without this battery
 
 ## Related Skills
 
-- **den-aspect-creator**: Use together when creating aspects that consume battery-provided classes
-- **den-entity-manager**: Use together when defining hosts and users that batteries act upon
+- **den-aspect-creator**: Use together when creating aspects that consume
+  battery-provided classes
+- **den-entity-manager**: Use together when defining hosts and users that
+  batteries act upon
 - **den-policy-writer**: Use together when policies need battery-provided data
-- **den-quirk-designer**: Use together when quirks interact with battery-provided classes
-- **den-class-creator**: Use together when creating custom classes that use the forward battery
-- **den-settings-manager**: Use together when settings interact with battery-provided classes
+- **den-quirk-designer**: Use together when quirks interact with
+  battery-provided classes
+- **den-class-creator**: Use together when creating custom classes that use the
+  forward battery
+- **den-settings-manager**: Use together when settings interact with
+  battery-provided classes
 
 ## References
 

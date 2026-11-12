@@ -5,44 +5,51 @@ description: Design and implement quirks and pipes for cross-cutting concerns in
 
 # Den Quirk Designer
 
-**Skill ID**: `den-quirk-designer`
-**Version**: 1.0
-**Category**: Cross-Cutting Concerns / Data Routing
+**Skill ID**: `den-quirk-designer` **Version**: 1.0 **Category**: Cross-Cutting
+Concerns / Data Routing
 
 ## Description
 
-Design and implement quirks and pipes for cross-cutting concerns in Den Framework configurations. This skill covers structured data sharing between aspects without coupling, enabling producers, consumers, and architects to collaborate through a decoupled data pipeline.
+Design and implement quirks and pipes for cross-cutting concerns in Den
+Framework configurations. This skill covers structured data sharing between
+aspects without coupling, enabling producers, consumers, and architects to
+collaborate through a decoupled data pipeline.
 
 ## Purpose
 
-Quirks and pipes solve the fundamental problem of **sharing structured data between aspects without tight coupling**. They enable:
+Quirks and pipes solve the fundamental problem of **sharing structured data
+between aspects without tight coupling**. They enable:
 
-- **Decoupled data sharing**: Multiple aspects contribute data that a single consumer assembles
+- **Decoupled data sharing**: Multiple aspects contribute data that a single
+  consumer assembles
 - **Cross-entity data flow**: Data flows across host, user, and home boundaries
-- **Pipeline-time filtering**: Transform, filter, and route data through pipe stages
-- **Scope-local defaults**: Quirk data is scope-local by default, crossing boundaries only via explicit pipes
-- **Config-dependent thunks**: Quirk values can depend on evaluated configuration
+- **Pipeline-time filtering**: Transform, filter, and route data through pipe
+  stages
+- **Scope-local defaults**: Quirk data is scope-local by default, crossing
+  boundaries only via explicit pipes
+- **Config-dependent thunks**: Quirk values can depend on evaluated
+  configuration
 
 ## Use Cases
 
-| Use Case | Description |
-|----------|-------------|
-| Firewall port aggregation | Multiple services declare ports; one aspect assembles the firewall |
-| Editor extension management | Language aspects emit extensions; editor aspect consumes them |
-| Persistence declarations | Services declare paths to persist; impermanence aspect applies them |
-| Cross-host service discovery | HTTP backends register endpoints; load balancer collects them |
-| BGP peer identity | Hosts emit BGP identity; cluster collects and filters peers |
-| Settings aggregation | Per-host tunables declared next to the aspect that reads them |
+| Use Case                     | Description                                                         |
+| ---------------------------- | ------------------------------------------------------------------- |
+| Firewall port aggregation    | Multiple services declare ports; one aspect assembles the firewall  |
+| Editor extension management  | Language aspects emit extensions; editor aspect consumes them       |
+| Persistence declarations     | Services declare paths to persist; impermanence aspect applies them |
+| Cross-host service discovery | HTTP backends register endpoints; load balancer collects them       |
+| BGP peer identity            | Hosts emit BGP identity; cluster collects and filters peers         |
+| Settings aggregation         | Per-host tunables declared next to the aspect that reads them       |
 
 ## Key Den Framework Concepts
 
 ### 1. Roles in the Quirk/Pipe System
 
-| Role | Who | What |
-|------|-----|------|
-| **Producer** | Any aspect | Emits data on a named quirk key |
-| **Architect** | Policy author | Declares pipes and routing |
-| **Consumer** | Class module | Receives assembled data via function args |
+| Role          | Who           | What                                      |
+| ------------- | ------------- | ----------------------------------------- |
+| **Producer**  | Any aspect    | Emits data on a named quirk key           |
+| **Architect** | Policy author | Declares pipes and routing                |
+| **Consumer**  | Class module  | Receives assembled data via function args |
 
 ### 2. Quirk Declaration
 
@@ -104,31 +111,32 @@ den.policies.filter-tcp = { host, ... }: let inherit (den.lib.policy) pipe; in
 
 ### Transform Stages
 
-| Stage | Signature | Description |
-|-------|-----------|-------------|
-| `pipe.filter` | `predicate` | Remove entries not matching predicate |
-| `pipe.transform` | `fn` | Map each entry to new value |
-| `pipe.fold` | `fn init` | Reduce all entries to single value |
-| `pipe.append` | `value` | Add synthetic entry |
-| `pipe.for` | `vals` | Replace entire list |
+| Stage            | Signature   | Description                           |
+| ---------------- | ----------- | ------------------------------------- |
+| `pipe.filter`    | `predicate` | Remove entries not matching predicate |
+| `pipe.transform` | `fn`        | Map each entry to new value           |
+| `pipe.fold`      | `fn init`   | Reduce all entries to single value    |
+| `pipe.append`    | `value`     | Add synthetic entry                   |
+| `pipe.for`       | `vals`      | Replace entire list                   |
 
 ### Routing Stages
 
-| Stage | Signature | Description |
-|-------|-----------|-------------|
-| `pipe.as` | `targetPipeName` | Rename pipe output |
-| `pipe.expose` | — | Push child to parent |
-| `pipe.collect` | `predicate` | Harvest from siblings |
-| `pipe.collectAll` | `predicate` | Harvest from all scopes |
-| `pipe.broadcast` | `predicate` | Push to all matching scopes |
-| `pipe.to` | `[aspects]` | Route to specific aspects |
-| `pipe.withProvenance` | — | Tag entries with source |
+| Stage                 | Signature        | Description                 |
+| --------------------- | ---------------- | --------------------------- |
+| `pipe.as`             | `targetPipeName` | Rename pipe output          |
+| `pipe.expose`         | —                | Push child to parent        |
+| `pipe.collect`        | `predicate`      | Harvest from siblings       |
+| `pipe.collectAll`     | `predicate`      | Harvest from all scopes     |
+| `pipe.broadcast`      | `predicate`      | Push to all matching scopes |
+| `pipe.to`             | `[aspects]`      | Route to specific aspects   |
+| `pipe.withProvenance` | —                | Tag entries with source     |
 
 ## Implementation Patterns
 
 ### Pattern 1: Firewall Port Aggregation
 
-**Problem**: Multiple services need to declare firewall ports without the firewall aspect knowing about each service.
+**Problem**: Multiple services need to declare firewall ports without the
+firewall aspect knowing about each service.
 
 ```nix
 # Step 1: Declare the quirk
@@ -147,7 +155,8 @@ den.aspects.firewall.nixos = { firewall, lib, ... }: {
 
 ### Pattern 2: Language Extension Management
 
-**Problem**: Language aspects should declare their editor extensions; the editor aspect should consume them.
+**Problem**: Language aspects should declare their editor extensions; the editor
+aspect should consume them.
 
 ```nix
 # Declare quirks
@@ -177,7 +186,8 @@ den.aspects.editor.vscode.homeManager =
 
 ### Pattern 3: Persistence Declarations
 
-**Problem**: Services declare what they need to persist; impermanence aspect applies it.
+**Problem**: Services declare what they need to persist; impermanence aspect
+applies it.
 
 ```nix
 # Declare quirks
@@ -364,7 +374,8 @@ den.policies.tag-sources = { host, ... }: let inherit (den.lib.policy) pipe; in
 
 ### 8. Respect Scope Boundaries
 
-Remember that quirk data is scope-local by default. Use pipes to cross boundaries:
+Remember that quirk data is scope-local by default. Use pipes to cross
+boundaries:
 
 ```nix
 # Child scope data stays local
@@ -452,6 +463,7 @@ den.aspects.laptop.provides.to-users.homeManager.programs.vim.enable = true;
 ### When to Use This Skill
 
 Use this skill when:
+
 - Designing cross-cutting concerns that span multiple aspects
 - Implementing data aggregation patterns (firewall ports, persistence, etc.)
 - Building service discovery or fleet-wide data collection
@@ -460,11 +472,16 @@ Use this skill when:
 
 ### Workflow
 
-1. **Identify the cross-cutting concern**: What data needs to flow between aspects?
-2. **Design the quirk**: Name the quirk, write a description, decide the data shape
-3. **Implement producers**: Each aspect that contributes data emits on the quirk key
-4. **Implement consumer**: The aspect that needs the data receives it as a function arg
-5. **Add pipes (optional)**: If data needs filtering, transformation, or scope crossing
+1. **Identify the cross-cutting concern**: What data needs to flow between
+   aspects?
+2. **Design the quirk**: Name the quirk, write a description, decide the data
+   shape
+3. **Implement producers**: Each aspect that contributes data emits on the quirk
+   key
+4. **Implement consumer**: The aspect that needs the data receives it as a
+   function arg
+5. **Add pipes (optional)**: If data needs filtering, transformation, or scope
+   crossing
 6. **Test with `den.lib.aspects.resolve`**: Verify data flows correctly
 
 ### Quick Reference Commands
@@ -496,11 +513,14 @@ test = den.lib.testScope {
 
 ## Summary
 
-Quirks and pipes are the backbone of Den Framework's decoupled architecture. They enable:
+Quirks and pipes are the backbone of Den Framework's decoupled architecture.
+They enable:
 
 - **Producers** to emit data on named channels without knowing who consumes it
 - **Architects** to define data routing through policies and pipe stages
 - **Consumers** to receive assembled data through function arguments
-- **Scopes** to maintain isolation while allowing explicit data flow through pipes
+- **Scopes** to maintain isolation while allowing explicit data flow through
+  pipes
 
-This pattern is essential for building maintainable, composable NixOS configurations that scale across fleets.
+This pattern is essential for building maintainable, composable NixOS
+configurations that scale across fleets.

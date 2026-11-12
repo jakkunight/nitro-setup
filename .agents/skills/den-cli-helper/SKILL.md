@@ -5,42 +5,50 @@ description: Helper for Den CLI commands and nh wrapper scripts.
 
 # Den CLI Helper
 
-**Skill ID**: `den-cli-helper`
-**Version**: 1.0
-**Category**: CLI Tools / Build Automation / Workflow
+**Skill ID**: `den-cli-helper` **Version**: 1.0 **Category**: CLI Tools / Build
+Automation / Workflow
 
 ## Description
 
-Helper for Den CLI commands and `nh` wrapper scripts. This skill covers the command-line interface for building, testing, and managing Den Framework configurations efficiently from the terminal or as a Pi coding agent.
+Helper for Den CLI commands and `nh` wrapper scripts. This skill covers the
+command-line interface for building, testing, and managing Den Framework
+configurations efficiently from the terminal or as a Pi coding agent.
 
 ## Purpose
 
-The Den CLI and `nh` wrapper scripts provide a streamlined workflow for building and managing Den Framework configurations. This skill covers:
+The Den CLI and `nh` wrapper scripts provide a streamlined workflow for building
+and managing Den Framework configurations. This skill covers:
 
-- **Building configurations**: Using `den build` and `nh` wrappers to compile NixOS/Darwin systems
+- **Building configurations**: Using `den build` and `nh` wrappers to compile
+  NixOS/Darwin systems
 - **Testing configurations**: Running `den test` and `den lint` for validation
-- **Managing entities**: Listing, resolving, and inspecting hosts, users, and homes
-- **Generating wrappers**: Creating `nh` wrapper scripts for quick system operations
-- **Diagram generation**: Using `den-diagram` to visualize configuration topology
-- **Namespace management**: Creating scoped aspect libraries with `den.namespace`
+- **Managing entities**: Listing, resolving, and inspecting hosts, users, and
+  homes
+- **Generating wrappers**: Creating `nh` wrapper scripts for quick system
+  operations
+- **Diagram generation**: Using `den-diagram` to visualize configuration
+  topology
+- **Namespace management**: Creating scoped aspect libraries with
+  `den.namespace`
 
 ## Use Cases
 
-| Use Case | Description |
-|----------|-------------|
-| Quick system rebuild | Rebuild a host configuration with `nh os switch` |
-| Fleet-wide testing | Test all hosts in a fleet with `den test` |
-| Configuration inspection | Inspect resolved aspects for a host with `den inspect` |
-| Diagram generation | Generate Mermaid diagrams from configuration with `den-diagram` |
-| Namespace creation | Create scoped aspect libraries for team sharing |
-| Wrapper script generation | Generate `nh` wrappers for team members |
-| Linting configurations | Check for common mistakes and best practices |
+| Use Case                  | Description                                                     |
+| ------------------------- | --------------------------------------------------------------- |
+| Quick system rebuild      | Rebuild a host configuration with `nh os switch`                |
+| Fleet-wide testing        | Test all hosts in a fleet with `den test`                       |
+| Configuration inspection  | Inspect resolved aspects for a host with `den inspect`          |
+| Diagram generation        | Generate Mermaid diagrams from configuration with `den-diagram` |
+| Namespace creation        | Create scoped aspect libraries for team sharing                 |
+| Wrapper script generation | Generate `nh` wrappers for team members                         |
+| Linting configurations    | Check for common mistakes and best practices                    |
 
 ## Key Den Framework Concepts
 
 ### 1. Den CLI Commands
 
-The `den` CLI provides subcommands for working with Den Framework configurations:
+The `den` CLI provides subcommands for working with Den Framework
+configurations:
 
 ```bash
 # Build a specific host
@@ -61,7 +69,8 @@ The `den` CLI provides subcommands for working with Den Framework configurations
 
 ### 2. den.lib.aspects.resolve
 
-Resolve an aspect for a given class. This is the primary way to inspect what configuration will be applied:
+Resolve an aspect for a given class. This is the primary way to inspect what
+configuration will be applied:
 
 ```nix
 # Resolve the nixos class for the igloo host
@@ -75,7 +84,8 @@ Resolve an aspect for a given class. This is the primary way to inspect what con
 
 ### 3. den.lib.resolveEntity
 
-Resolve an entity by kind, providing the fully resolved entity with all aspects applied:
+Resolve an entity by kind, providing the fully resolved entity with all aspects
+applied:
 
 ```nix
 # Resolve a host entity
@@ -340,43 +350,44 @@ den.policies.broadcast-firewall = { host, ... }: [
 
 ### den CLI Subcommands
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `den build` | Build a NixOS/Darwin configuration | `den build --flake .#nixosConfigurations.laptop` |
-| `den test` | Test a configuration | `den test --flake .#nixosConfigurations.laptop` |
-| `den lint` | Lint the flake configuration | `den lint --flake .` |
-| `den list` | List all entities in the flake | `den list --flake .` |
-| `den inspect` | Inspect resolved aspects | `den inspect --flake .#nixosConfigurations.laptop` |
-| `den namespace` | Create a scoped aspect library | `den.namespace "myns" true` |
+| Command         | Description                        | Example                                            |
+| --------------- | ---------------------------------- | -------------------------------------------------- |
+| `den build`     | Build a NixOS/Darwin configuration | `den build --flake .#nixosConfigurations.laptop`   |
+| `den test`      | Test a configuration               | `den test --flake .#nixosConfigurations.laptop`    |
+| `den lint`      | Lint the flake configuration       | `den lint --flake .`                               |
+| `den list`      | List all entities in the flake     | `den list --flake .`                               |
+| `den inspect`   | Inspect resolved aspects           | `den inspect --flake .#nixosConfigurations.laptop` |
+| `den namespace` | Create a scoped aspect library     | `den.namespace "myns" true`                        |
 
 ### den-diagram Formats
 
-| Format | Command | Output |
-|--------|---------|--------|
-| Mermaid | `den-diagram mermaid` | Mermaid syntax |
-| DOT | `den-diagram dot` | Graphviz DOT |
-| PlantUML | `den-diagram plantuml` | PlantUML syntax |
-| C4 | `den-diagram c4` | C4 component diagram |
-| Sankey | `den-diagram sankey` | Sankey diagram |
-| Treemap | `den-diagram treemap` | Treemap diagram |
-| Mindmap | `den-diagram mindmap` | Mindmap diagram |
-| JSON | `den-diagram json` | JSON representation |
+| Format   | Command                | Output               |
+| -------- | ---------------------- | -------------------- |
+| Mermaid  | `den-diagram mermaid`  | Mermaid syntax       |
+| DOT      | `den-diagram dot`      | Graphviz DOT         |
+| PlantUML | `den-diagram plantuml` | PlantUML syntax      |
+| C4       | `den-diagram c4`       | C4 component diagram |
+| Sankey   | `den-diagram sankey`   | Sankey diagram       |
+| Treemap  | `den-diagram treemap`  | Treemap diagram      |
+| Mindmap  | `den-diagram mindmap`  | Mindmap diagram      |
+| JSON     | `den-diagram json`     | JSON representation  |
 
 ### nh Wrapper Scripts
 
-| Script | Description | Usage |
-|--------|-------------|-------|
-| `nh os switch` | Switch to a NixOS configuration | `nh os switch` |
-| `nh os build` | Build a NixOS configuration | `nh os build` |
-| `nh os test` | Test a NixOS configuration | `nh os test` |
+| Script           | Description                       | Usage            |
+| ---------------- | --------------------------------- | ---------------- |
+| `nh os switch`   | Switch to a NixOS configuration   | `nh os switch`   |
+| `nh os build`    | Build a NixOS configuration       | `nh os build`    |
+| `nh os test`     | Test a NixOS configuration        | `nh os test`     |
 | `nh home switch` | Switch home-manager configuration | `nh home switch` |
-| `nh home build` | Build home-manager configuration | `nh home build` |
+| `nh home build`  | Build home-manager configuration  | `nh home build`  |
 
 ## Best Practices
 
 ### 1. Use `fromFlake = true` for Wrapper Scripts
 
-When generating `nh` wrapper scripts, use `fromFlake = true` to ensure the scripts reference the correct flake:
+When generating `nh` wrapper scripts, use `fromFlake = true` to ensure the
+scripts reference the correct flake:
 
 ```nix
 # Good: references the flake correctly
@@ -400,7 +411,8 @@ den-diagram json --flake . | jq '.edges' > debug-edges.json
 
 ### 3. Use `den inspect` for Debugging
 
-When a configuration isn't working as expected, use `den inspect` to see what's being resolved:
+When a configuration isn't working as expected, use `den inspect` to see what's
+being resolved:
 
 ```bash
 # Inspect the full resolved configuration
@@ -436,7 +448,8 @@ den test --flake .
 
 ### 6. Keep Wrapper Scripts in the Flake
 
-Generate wrapper scripts as part of the flake outputs so they're versioned and reproducible:
+Generate wrapper scripts as part of the flake outputs so they're versioned and
+reproducible:
 
 ```nix
 {
@@ -449,7 +462,8 @@ Generate wrapper scripts as part of the flake outputs so they're versioned and r
 
 ### 7. Use Namespaces for Team Sharing
 
-When sharing aspects across flakes, use `den.namespace` to create scoped libraries:
+When sharing aspects across flakes, use `den.namespace` to create scoped
+libraries:
 
 ```nix
 # Create an exported namespace
@@ -605,6 +619,7 @@ den.lib.nh.denPackages { fromFlake = true; } pkgs
 ### When to Use This Skill
 
 Use this skill when:
+
 - Building or testing NixOS/Darwin configurations from the terminal
 - Generating `nh` wrapper scripts for quick system operations
 - Creating diagrams to visualize configuration topology
@@ -689,9 +704,12 @@ den test --flake .
 
 ## Summary
 
-The Den CLI and `nh` wrapper scripts provide a powerful command-line interface for building, testing, and managing Den Framework configurations. This skill covers:
+The Den CLI and `nh` wrapper scripts provide a powerful command-line interface
+for building, testing, and managing Den Framework configurations. This skill
+covers:
 
-- **CLI commands**: `den build`, `den test`, `den lint`, `den inspect`, `den list`
+- **CLI commands**: `den build`, `den test`, `den lint`, `den inspect`,
+  `den list`
 - **Diagram generation**: `den-diagram` with multiple output formats
 - **Wrapper scripts**: `den.lib.nh.denPackages` for quick system operations
 - **Entity resolution**: `den.lib.resolveEntity` and `den.lib.aspects.resolve`
@@ -699,4 +717,5 @@ The Den CLI and `nh` wrapper scripts provide a powerful command-line interface f
 - **Policy resolution**: `den.lib.policy.resolve` for dynamic configuration
 - **Schema utilities**: `den.lib.schema.mkInstanceType` for type checking
 
-This skill is essential for efficiently working with Den Framework configurations from the terminal or as a Pi coding agent.
+This skill is essential for efficiently working with Den Framework
+configurations from the terminal or as a Pi coding agent.

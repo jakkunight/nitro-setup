@@ -1,25 +1,28 @@
 # Den Core Concepts
 
-Aspect-oriented Nix configuration framework that inverts traditional host-first patterns by making **aspects (features)** the primary organizational unit.
+Aspect-oriented Nix configuration framework that inverts traditional host-first
+patterns by making **aspects (features)** the primary organizational unit.
 
 ## Overview
 
 Den separates configuration into **four orthogonal concerns**:
 
-| Concern | Declares | Example |
-|---------|----------|---------|
-| **Entity** | What exists | `den.hosts.x86_64-linux.laptop` |
-| **Aspect** | What it does | `den.aspects.bluetooth` |
-| **Policy** | How entities relate | `den.policies.host-to-users` |
-| **Quirk** | Structured data flow | `den.quirks.firewall` |
+| Concern    | Declares             | Example                         |
+| ---------- | -------------------- | ------------------------------- |
+| **Entity** | What exists          | `den.hosts.x86_64-linux.laptop` |
+| **Aspect** | What it does         | `den.aspects.bluetooth`         |
+| **Policy** | How entities relate  | `den.policies.host-to-users`    |
+| **Quirk**  | Structured data flow | `den.quirks.firewall`           |
 
-**Key principle**: Feature-first, not host-first. Aspects are primary, hosts just select them.
+**Key principle**: Feature-first, not host-first. Aspects are primary, hosts
+just select them.
 
 ---
 
 ## 1. Entity — What Exists
 
-Entities are **typed data records** — hosts, users, or homes. They declare what exists in your infrastructure.
+Entities are **typed data records** — hosts, users, or homes. They declare what
+exists in your infrastructure.
 
 ### Host Entities
 
@@ -28,9 +31,11 @@ den.hosts.x86_64-linux.laptop.users.alice = {};
 den.hosts.x86_64-linux.laptop.users.bob.classes = [ "homeManager" ];
 ```
 
-Each host produces a `nixosConfigurations` or `darwinConfigurations` flake output depending on its `class` (auto-detected from platform).
+Each host produces a `nixosConfigurations` or `darwinConfigurations` flake
+output depending on its `class` (auto-detected from platform).
 
 **Host options**:
+
 - `name` — Configuration name (attrset key)
 - `hostName` — Network hostname (defaults to name)
 - `system` — Platform (e.g., `x86_64-linux`)
@@ -51,6 +56,7 @@ den.hosts.x86_64-linux.laptop.users.alice = {
 ```
 
 **User options**:
+
 - `name` — User configuration name
 - `userName` — System account name (defaults to name)
 - `aspect` — Primary aspect name
@@ -67,6 +73,7 @@ den.homes.aarch64-darwin.alice = {};
 ```
 
 **Home options**:
+
 - `name` — Home configuration name
 - `userName` — User account name
 - `system` — Platform system
@@ -98,7 +105,8 @@ den.aspects.laptop.includes = [
 
 ### Schema Definitions
 
-`den.schema` lets you define options that apply to **every** entity of a given kind:
+`den.schema` lets you define options that apply to **every** entity of a given
+kind:
 
 ```nix
 { # Enable home-manager for all hosts
@@ -128,13 +136,15 @@ den.schema.host = den.lib.strict;
 den.schema.host.isStrict = true;
 ```
 
-**Anti-pattern**: Don't mix legacy and Den options in the same module. Use Den's aspect system exclusively.
+**Anti-pattern**: Don't mix legacy and Den options in the same module. Use Den's
+aspect system exclusively.
 
 ---
 
 ## 2. Aspect — What It Does
 
-An aspect is a **composable unit of configuration** that bundles modules for one or more Nix classes.
+An aspect is a **composable unit of configuration** that bundles modules for one
+or more Nix classes.
 
 ### Aspect Structure
 
@@ -147,7 +157,9 @@ den.aspects.gaming = { host, user }: {
 ```
 
 Three kinds of attributes:
-1. **Owned Configurations** — Direct settings per Nix class (`nixos`, `darwin`, `homeManager`)
+
+1. **Owned Configurations** — Direct settings per Nix class (`nixos`, `darwin`,
+   `homeManager`)
 2. **Includes** — List forming a dependency graph (DAG)
 3. **Nested Aspects** — Any key that is not a class or structural key
 
@@ -168,8 +180,10 @@ den.aspects.user-groups = { host, user, ... }: {
 ```
 
 **Dispatch rules** when an aspect destructures an entity-kind arg:
+
 1. **In-context** → bind once at current scope
-2. **Schema-DAG descendant** → fan out once per descendant, emit at current scope
+2. **Schema-DAG descendant** → fan out once per descendant, emit at current
+   scope
 3. **Neither** → inert, silently contributes nothing
 
 ### Static Aspects
@@ -198,6 +212,7 @@ den.aspects.workstation = {
 ```
 
 Three kinds of include values:
+
 1. **Static (plain attrset)**: `{ nixos.foo = ...; }`
 2. **Static (aspect leaf)**: `{ class, aspect-chain }: { ${class}.foo = ...; }`
 3. **Parametric (function)**: `{ host, user }: { ${host.class}.foo = ...; }`
@@ -260,6 +275,7 @@ den.aspects.igloo.meta.foo = "bar";
 ```
 
 Default meta attributes:
+
 - `aspect.name` — Aspect name (e.g., "igloo")
 - `aspect.meta.loc` — Location path from which name is derived
 - `aspect.meta.name` — Full name (e.g., "den.aspects.igloo")
@@ -281,7 +297,8 @@ den.policies.host-to-users = { host, ... }:
     (lib.attrValues host.users);
 ```
 
-Policies are **first-class values** — they live in `den.policies` as a registry and are **activated** by including them in `includes` lists.
+Policies are **first-class values** — they live in `den.policies` as a registry
+and are **activated** by including them in `includes` lists.
 
 ### Effect Families
 
@@ -329,7 +346,8 @@ den.lib.policy.when ({ host, ... }: host.wsl.enable) den.policies.wsl-support
 
 ## 4. Quirk — Structured Data Flow
 
-A **quirk** is structured data emitted by an aspect on a named key registered in `den.quirks`.
+A **quirk** is structured data emitted by an aspect on a named key registered in
+`den.quirks`.
 
 ### Declaring a Quirk
 
@@ -377,6 +395,7 @@ den.policies.filter-tcp = { host, ... }:
 ```
 
 Pipe stages:
+
 - `pipe.from` — Start collecting from a quirk
 - `pipe.filter` — Filter collected values
 - `pipe.transform` — Transform collected values
@@ -389,9 +408,11 @@ Pipe stages:
 
 ## The Resolution Pipeline
 
-1. **Host resolution** — For each `den.hosts.<system>.<name>`, creates a `host` scope
+1. **Host resolution** — For each `den.hosts.<system>.<name>`, creates a `host`
+   scope
 2. **Core policy fans out** — `host-to-users` policy creates user scopes
-3. **Battery policies forward** — Home environment batteries forward user configs
+3. **Battery policies forward** — Home environment batteries forward user
+   configs
 4. **Deduplication** — Tracks seen aspects per scope
 5. **Home configurations** — Standalone homes resolved separately
 6. **Output** — Flake policies assemble final configurations
@@ -405,9 +426,11 @@ start → host → host-to-users → user → host-to-hm-users → home-manager
 When pipeline reaches an entity scope:
 
 1. **Collect** — Gather all active policies from include chain
-2. **Check satisfaction** — Introspect function args, fire only when all required args present
+2. **Check satisfaction** — Introspect function args, fire only when all
+   required args present
 3. **Fire** — Call satisfied policies, collect effects
-4. **Enrich** — If effects add new context keys, merge and drain deferred includes
+4. **Enrich** — If effects add new context keys, merge and drain deferred
+   includes
 5. **Iterate** — If enrichment introduced new keys, repeat from step 2
 6. **Converge** — When no new keys added, emit collected effects
 
@@ -419,11 +442,14 @@ When pipeline reaches an entity scope:
 
 ### Feature-First, Not Host-First
 
-Traditional setups start from hosts and push modules down. Den inverts this: aspects (features) are primary, hosts just select them.
+Traditional setups start from hosts and push modules down. Den inverts this:
+aspects (features) are primary, hosts just select them.
 
 ### Context-Driven Dispatch
 
-Den uses **function parametric dispatch**: aspect functions declare which context parameters they need via their argument pattern. No `mkIf`, no `enable` — the context shape **is** the condition.
+Den uses **function parametric dispatch**: aspect functions declare which
+context parameters they need via their argument pattern. No `mkIf`, no `enable`
+— the context shape **is** the condition.
 
 ### Composition via Includes
 
@@ -431,13 +457,13 @@ Aspects form a DAG through `includes` and a tree through nesting.
 
 ### Separation of Concerns
 
-| Layer | Purpose | Example |
-|-------|---------|---------|
-| Schema | Declare entities | `den.hosts.x86_64-linux.laptop.users.alice = {}` |
-| Aspects | Configure behavior | `den.aspects.laptop.nixos.networking.hostName = "laptop"` |
-| Policies | Entity topology and routing | `den.policies.host-to-users` |
-| Quirks | Structured data flow | `den.quirks.firewall` + `pipe.collect` |
-| Batteries | Reusable patterns | `den.batteries.primary-user` |
+| Layer     | Purpose                     | Example                                                   |
+| --------- | --------------------------- | --------------------------------------------------------- |
+| Schema    | Declare entities            | `den.hosts.x86_64-linux.laptop.users.alice = {}`          |
+| Aspects   | Configure behavior          | `den.aspects.laptop.nixos.networking.hostName = "laptop"` |
+| Policies  | Entity topology and routing | `den.policies.host-to-users`                              |
+| Quirks    | Structured data flow        | `den.quirks.firewall` + `pipe.collect`                    |
+| Batteries | Reusable patterns           | `den.batteries.primary-user`                              |
 
 ---
 
@@ -616,8 +642,10 @@ den.lib.policy.when ({ host, ... }: host.wsl.enable) den.policies.wsl-support
 ## Further Reading
 
 - [Den Documentation](https://github.com/denful/den)
-- [flake-aspects](https://github.com/denful/flake-aspects) — Dependency-free library Den builds upon
-- [nix-effects](https://github.com/denful/nix-effects) — Algebraic effects library
+- [flake-aspects](https://github.com/denful/flake-aspects) — Dependency-free
+  library Den builds upon
+- [nix-effects](https://github.com/denful/nix-effects) — Algebraic effects
+  library
 - [dendrix](https://dendrix.denful.dev) — Aspect index/repository
 - [gen](https://gen.wtf) — Graph-based libraries (future foundation)
 
@@ -625,7 +653,8 @@ den.lib.policy.when ({ host, ... }: host.wsl.enable) den.policies.wsl-support
 
 ## Key Takeaways
 
-1. **Four concerns**: Entity (what exists), Aspect (what it does), Policy (how they relate), Quirk (structured data)
+1. **Four concerns**: Entity (what exists), Aspect (what it does), Policy (how
+   they relate), Quirk (structured data)
 2. **Aspects are functions** — parametric dispatch replaces `mkIf`
 3. **Composition via includes** — DAG through includes, tree through nesting
 4. **Batteries are reusable aspect providers** — opt-in or auto-activated

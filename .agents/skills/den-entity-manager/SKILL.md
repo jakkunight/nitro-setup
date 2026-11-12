@@ -5,11 +5,15 @@ description: Manage Den entities (hosts, users, homes) and schema definitions fo
 
 # Den Entity Manager
 
-Manage Den entities (hosts, users, homes) and schema definitions for NixOS, nix-Darwin, and home-manager configurations.
+Manage Den entities (hosts, users, homes) and schema definitions for NixOS,
+nix-Darwin, and home-manager configurations.
 
 ## Purpose
 
-This skill guides the Pi coding agent in creating, configuring, and managing **Den entities** — the foundational data structures that define what exists in your infrastructure. Entities are the "what" layer of Den, sitting beneath aspects (the "what it does" layer).
+This skill guides the Pi coding agent in creating, configuring, and managing
+**Den entities** — the foundational data structures that define what exists in
+your infrastructure. Entities are the "what" layer of Den, sitting beneath
+aspects (the "what it does" layer).
 
 ## Use Cases
 
@@ -26,11 +30,11 @@ This skill guides the Pi coding agent in creating, configuring, and managing **D
 
 ### Entity Kinds
 
-| Kind | Declared In | Produces | Key Format |
-|------|-------------|----------|------------|
-| **Host** | `den.hosts` | `nixosConfigurations` / `darwinConfigurations` | `<system>.<name>` |
-| **User** | `den.hosts.<sys>.<host>.users` | `users.users.<name>` NixOS entries | `<name>` (inline) |
-| **Home** | `den.homes` | `homeConfigurations` | `<system>.<name>` or `user@host` |
+| Kind     | Declared In                    | Produces                                       | Key Format                       |
+| -------- | ------------------------------ | ---------------------------------------------- | -------------------------------- |
+| **Host** | `den.hosts`                    | `nixosConfigurations` / `darwinConfigurations` | `<system>.<name>`                |
+| **User** | `den.hosts.<sys>.<host>.users` | `users.users.<name>` NixOS entries             | `<name>` (inline)                |
+| **Home** | `den.homes`                    | `homeConfigurations`                           | `<system>.<name>` or `user@host` |
 
 ### Entity Resolution Pipeline
 
@@ -67,17 +71,17 @@ OS → nixos/darwin class
 
 ### Host Options Reference
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `name` | attrset key | Configuration name |
-| `hostName` | `name` | Network hostname |
-| `system` | parent key | `x86_64-linux`, `aarch64-darwin`, etc. |
-| `class` | auto-detected | `"nixos"` or `"darwin"` from system |
-| `aspect` | `name` | Primary aspect name |
+| Option        | Default         | Description                             |
+| ------------- | --------------- | --------------------------------------- |
+| `name`        | attrset key     | Configuration name                      |
+| `hostName`    | `name`          | Network hostname                        |
+| `system`      | parent key      | `x86_64-linux`, `aarch64-darwin`, etc.  |
+| `class`       | auto-detected   | `"nixos"` or `"darwin"` from system     |
+| `aspect`      | `name`          | Primary aspect name                     |
 | `instantiate` | class-dependent | `lib.nixosSystem`, `darwinSystem`, etc. |
-| `intoAttr` | class-dependent | Flake output path |
-| `users` | `{}` | User account definitions |
-| `*` | freeform | Any additional attribute |
+| `intoAttr`    | class-dependent | Flake output path                       |
+| `users`       | `{}`            | User account definitions                |
+| `*`           | freeform        | Any additional attribute                |
 
 ### Host with Custom Options
 
@@ -127,13 +131,13 @@ OS → nixos/darwin class
 
 ### User Options Reference
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `name` | attrset key | User configuration name |
-| `userName` | `name` | System account name |
-| `aspect` | `name` | Primary aspect name |
-| `classes` | `[ "user" ]` | Nix classes this user participates in |
-| `*` | freeform | Any additional attribute |
+| Option     | Default      | Description                           |
+| ---------- | ------------ | ------------------------------------- |
+| `name`     | attrset key  | User configuration name               |
+| `userName` | `name`       | System account name                   |
+| `aspect`   | `name`       | Primary aspect name                   |
+| `classes`  | `[ "user" ]` | Nix classes this user participates in |
+| `*`        | freeform     | Any additional attribute              |
 
 ### User with Custom Attributes
 
@@ -191,14 +195,14 @@ den.default.includes = [ den.batteries.define-user ];
 
 ### Home Options Reference
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `name` | attrset key | Configuration name |
-| `userName` | `name` | User account name |
-| `system` | parent key | Platform system |
-| `class` | `"homeManager"` | Home class |
-| `pkgs` | nixpkgs legacy | nixpkgs instance |
-| `instantiate` | homeManagerConfiguration | Builder function |
+| Option        | Default                  | Description        |
+| ------------- | ------------------------ | ------------------ |
+| `name`        | attrset key              | Configuration name |
+| `userName`    | `name`                   | User account name  |
+| `system`      | parent key               | Platform system    |
+| `class`       | `"homeManager"`          | Home class         |
+| `pkgs`        | nixpkgs legacy           | nixpkgs instance   |
+| `instantiate` | homeManagerConfiguration | Builder function   |
 
 ### Home Bound to Host User
 
@@ -219,7 +223,8 @@ den.default.includes = [ den.batteries.define-user ];
 
 ### Schema for Entity Kinds
 
-`den.schema` lets you define options that apply to **every** entity of a given kind:
+`den.schema` lets you define options that apply to **every** entity of a given
+kind:
 
 ```nix
 { den, lib, ... }: {
@@ -578,6 +583,7 @@ den.aspects.networking = { host, ... }: {
 ### When to Use This Skill
 
 Use this skill when:
+
 - Creating or modifying NixOS hosts (`den.hosts`)
 - Defining system users (`den.hosts.<sys>.<host>.users`)
 - Setting up home-manager configurations (`den.homes`)
@@ -587,7 +593,8 @@ Use this skill when:
 
 ### Quick Checklist
 
-1. **Entity declaration**: `den.hosts.<system>.<name>` or `den.homes.<system>.<name>`
+1. **Entity declaration**: `den.hosts.<system>.<name>` or
+   `den.homes.<system>.<name>`
 2. **User class**: Always include `"homeManager"` if using home-manager
 3. **Batteries**: Always include `den.batteries.define-user` for users
 4. **Parametric aspects**: Use `{ host, ... }:` for host-dependent config
