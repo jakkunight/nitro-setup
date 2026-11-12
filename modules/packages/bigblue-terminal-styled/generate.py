@@ -1,6 +1,7 @@
 import fontforge
 import math
 import os
+import psMat
 import re
 import sys
 
@@ -20,29 +21,35 @@ def select_text(font):
 
 def shear_font(font):
     # Shear to the right so glyphs stay inside their cell (no terminal
-    # clipping). Full-width line/block glyphs are left upright, and sheared
-    # glyphs are compressed horizontally just enough to fit the cell.
+    # clipping). Box-drawing and block/shade glyphs (U+2500..U+259F, also
+    # powerline) are left upright so they still tile seamlessly; sheared
+    # glyphs are squeezed horizontally just enough to fit the cell.
+    # Point edits through contour/layer objects do not persist; glyph.transform
+    # is the reliable way to mutate outline geometry.
     t = math.tan(math.radians(abs(ITALIC_ANGLE)))
-    sheared = []
-    adv = max(g.width for g in font.glyphs() if g.unicode == 0x0020 or g.glyphname == "I")
-    threshold = adv * 0.97
+    ups = [g.glyphname for g in font.glyphs()
+           if g.unicode is not None
+           and (0x2500 <= g.unicode <= 0x259F or 0xE0B0 <= g.unicode <= 0xE0BF)]
+    excl = set(ups)
+    adv = None
     for g in font.glyphs():
-        if g.unicode is None or not (0x0000 <= g.unicode <= 0x2FFF or 0xFB00 <= g.unicode <= 0xFB06):
-            continue
+        if g.unicode == 0x0020 or g.glyphname == "I":
+            adv = max(adv or 0, g.width)
+    if adv is None:
+        return
+    for gname in [g.glyphname for g in font.glyphs()
+                  if g.unicode is not None
+                  and (0x0000 <= g.unicode <= 0x2FFF or 0xFB00 <= g.unicode <= 0xFB06)
+                  and g.glyphname not in excl]:
+        g = font[gname]
+        g.transform(psMat.skew(t))
+        # Per-glyph fit: squeeze the widest sheared glyph just enough to stay
+        # in its cell instead of compressing everything for one outlier.
         bb = g.boundingBox()
-        if bb[2] - bb[0] >= threshold:
-            continue
-        for cp in g.layers[1]:
-            for p in cp:
-                p.x += t * p.y
-        sheared.append(g)
-    max_x = max((g.boundingBox()[2] for g in sheared), default=0)
-    scale = min(1.0, adv / max_x)
-    if scale < 1.0:
-        for g in sheared:
-            for cp in g.layers[1]:
-                for p in cp:
-                    p.x *= scale
+        if bb[2] > adv:
+            scale = adv / bb[2]
+            if scale < 1.0:
+                g.transform(psMat.scale(scale, 1))
 
 
 def set_names(font, family, psbase, style, bold, italic):
@@ -63,18 +70,16 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
     src_widths = {g.glyphname: g.width for g in font.glyphs()}
     font.layers[1].is_quadratic = False
     select_text(font)
-    if italic:
-        font.italicize(ITALIC_ANGLE)
     if bold:
         font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
     else:
         font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
     if italic:
         shear_font(font)
-    for g in font.glyphs():
-        width = src_widths.get(g.glyphname)
+    for gname in [g.glyphname for g in font.glyphs()]:
+        width = src_widths.get(gname)
         if width is not None:
-            g.width = width
+            font[gname].width = width
     font.layers[1].is_quadratic = True
     set_names(font, family, psbase, style, bold, italic)
     out = os.path.join(outdir, f"{psbase}-{style.replace(' ', '')}.ttf")
