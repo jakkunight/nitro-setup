@@ -8,49 +8,15 @@ import sys
 THIN_STROKE = -25
 BOLD_STROKE = 15
 ITALIC_ANGLE = -10
+TEXT_RANGES = ((0x0000, 0x2FFF), (0xFB00, 0xFB06))
 
-# Unicode blocks covered by BigBlue Terminal:
-#   Basic Latin, Latin Extended-A/B, IPA Extensions
-#   Combining Diacritical Marks (for accented chars)
-#   Greek & Coptic, Cyrillic, Hebrew, Arabic
-#   Block Elements, Geometric Shapes, Box Drawing
-#   Supplemental Arrows, Dingbats, Misc Technical
-#   Enclosed Alphanumerics, Braille Patterns
-#   Mathematical Operators (partial)
-TEXT_RANGES = (
-    (0x0000, 0x007F),      # Basic Latin
-    (0x0080, 0x00FF),      # Latin-1 Supplement
-    (0x0100, 0x017F),      # Latin Extended-A
-    (0x0180, 0x024F),      # Latin Extended-B
-    (0x0250, 0x02AF),      # IPA Extensions
-    (0x0300, 0x036F),      # Combining Diacritical Marks
-    (0x0370, 0x03FF),      # Greek & Coptic
-    (0x0400, 0x04FF),      # Cyrillic
-    (0x0590, 0x05FF),      # Hebrew
-    (0x0600, 0x06FF),      # Arabic
-    (0x2010, 0x2027),      # Punctuation (includes dashes, quotes)
-    (0x2030, 0x203F),      # General Punctuation extensions
-    (0x2040, 0x2055),      # Punctuation extensions
-    (0x2070, 0x209F),      # Superscripts & Subscripts
-    (0x2150, 0x2189),      # Numbers
-    (0x2200, 0x22FF),      # Mathematical Operators (partial)
-    (0x2300, 0x230F),      # Mechanical Parts (arrows/symbols)
-    (0x2320, 0x2329),      # Misc symbols
-    (0x2500, 0x257F),      # Box Drawing + Block Elements
-    (0x2580, 0x259F),      # Block Elements continued
-    (0x25A0, 0x25FF),      # Geometric Shapes + Misc Symbols
-    (0x2600, 0x26FF),      # Misc Symbols (includes weather, astro)
-    (0x2700, 0x274F),      # Dingbats
-    (0x2750, 0x27BF),      # More Dingbats + Misc Technical
-    (0x2800, 0x28FF),      # Braille Patterns
-    (0xFB00, 0xFB06),      # Arabic Ligatures (limited)
+# Terminal graphics must stay upright and tile seamlessly, so they are not
+# sheared even in the italic faces.
+NO_SHEAR_RANGES = (
+    (0x2500, 0x27BF),  # Box drawing, blocks, shapes, symbols, dingbats
+    (0x2800, 0x28FF),  # Braille patterns
+    (0xE0B0, 0xE0BF),  # Powerline symbols
 )
-
-
-def is_text_glyph(g):
-    return g.unicode is not None and any(
-        start <= g.unicode <= end for start, end in TEXT_RANGES
-    )
 
 
 def select_text(font):
@@ -61,51 +27,71 @@ def select_text(font):
         first = False
 
 
-def shear_font(font):
-    # Shear to the right so glyphs stay inside their cell (no terminal
-    # clipping). Block drawing, box-drawing, geometric shapes, braille,
-    # mathematical operators, and powerline symbols are left upright so they
-    # still tile seamlessly; sheared glyphs are squeezed horizontally just
-    # enough to fit the cell.
-    # Point edits through contour/layer objects do not persist; glyph.transform
-    # is the reliable way to mutate outline geometry.
+def check_shear(font, adv):
+    # FontForge's italicize() can corrupt outlines when combined with
+    # changeWeight() (glyph 'p' was pushed two cells to the right and far below
+    # the baseline). Shearing is done with glyph.transform() instead, but keep
+    # a guard so this regression can never ship silently again.
+    if not adv:
+        return
+    for g in font.glyphs():
+        if g.unicode is None or not (0x0020 <= g.unicode <= 0x007E):
+            continue
+        bb = g.boundingBox()
+        if bb[0] < -1 or bb[2] > adv + 1 or bb[1] < -2 * adv or bb[3] > 2 * adv:
+            raise RuntimeError(
+                f"glyph {g.glyphname!r} (U+{g.unicode:04X}) does not fit its "
+                f"cell after italic shear: {bb}"
+            )
+
+
+def is_no_shear(g):
+    return g.unicode is not None and any(
+        start <= g.unicode <= end for start, end in NO_SHEAR_RANGES
+    )
+
+
+def fit_in_cell(g, adv):
+    # The right-leaning shear pushes outlines past the advance width, which
+    # terminals clip. Squeeze only glyphs that are too wide, then nudge the
+    # result back inside the cell without changing its vertical metrics.
+    bb = g.boundingBox()
+    width = bb[2] - bb[0]
+    if width > adv:
+        g.transform(psMat.scale(adv / width, 1))
+        bb = g.boundingBox()
+        dx = (adv - (bb[2] - bb[0])) / 2 - bb[0]
+    elif bb[0] < 0:
+        dx = -bb[0]
+    elif bb[2] > adv:
+        dx = adv - bb[2]
+    else:
+        dx = 0
+    if dx:
+        g.transform(psMat.translate(dx, 0))
+
+
+def shear_font(font, adv):
+    # Italic shear. Do not use font.italicize() here: in FontForge it corrupts
+    # glyph 'p' when the weight has been changed.
     t = math.tan(math.radians(abs(ITALIC_ANGLE)))
 
-    # Glyphs that should NOT be sheared (must remain upright for terminal)
-    NO_SHEAR_RANGES = (
-        (0x2500, 0x257F),  # Box Drawing + Block Elements
-        (0x2580, 0x259F),  # Block Elements continued
-        (0x25A0, 0x25FF),  # Geometric Shapes + Misc Symbols
-        (0x2600, 0x26FF),  # Misc Symbols (weather, astro, etc.)
-        (0x2700, 0x274F),  # Dingbats
-        (0x2800, 0x28FF),  # Braille Patterns
-        (0xE000, 0xE0AA),  # Nerd Font Powerline symbols
-        (0xE0B0, 0xE0BF),  # Nerd Font symbols part 2
-    )
-    excl = set(g.glyphname for g in font.glyphs()
-               if g.unicode is not None
-               and any(start <= g.unicode <= end for start, end in NO_SHEAR_RANGES))
-
-    # Find full-width cell advance width
-    adv = None
-    for g in font.glyphs():
-        if g.unicode == 0x0020 or g.glyphname == "I":
-            adv = max(adv or 0, g.width)
-    if adv is None:
-        return
-
-    # Shear only text glyphs that aren't excluded
-    for gname in [g.glyphname for g in font.glyphs()
-                  if is_text_glyph(g) and g.glyphname not in excl]:
+    for gname in [
+        g.glyphname
+        for g in font.glyphs()
+        if g.unicode is not None
+        and (0x0000 <= g.unicode <= 0x2FFF or 0xFB00 <= g.unicode <= 0xFB06)
+        and not is_no_shear(g)
+    ]:
         g = font[gname]
-        g.transform(psMat.skew(t))
-        # Per-glyph fit: squeeze the widest sheared glyph just enough to stay
-        # in its cell instead of compressing everything for one outlier.
-        bb = g.boundingBox()
-        if bb[2] > adv:
-            scale = adv / bb[2]
-            if scale < 1.0:
-                g.transform(psMat.scale(scale, 1))
+
+        # Decompose references into independent contours.
+        g.unlinkRef()
+
+        # Lean to the right ('/'), then keep the ink inside its cell.
+        g.transform(psMat.skew(t), ("partialRefs",))
+        if adv:
+            fit_in_cell(g, adv)
 
 
 def set_names(font, family, psbase, style, bold, italic):
@@ -128,10 +114,10 @@ def make_style(src, family, psbase, style, bold, italic, outdir):
     select_text(font)
     if bold:
         font.changeWeight(BOLD_STROKE - THIN_STROKE, "LCG", 0, 0, "auto")
-    else:
-        font.changeWeight(THIN_STROKE, "LCG", 0, 0, "auto")
     if italic:
-        shear_font(font)
+        adv = src_widths.get("space") or max(src_widths.values(), default=0)
+        shear_font(font, adv)
+        check_shear(font, adv)
     for gname in [g.glyphname for g in font.glyphs()]:
         width = src_widths.get(gname)
         if width is not None:
