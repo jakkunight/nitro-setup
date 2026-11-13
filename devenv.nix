@@ -14,8 +14,11 @@
   packages = with pkgs; [
     git
     quickshell
-    # qt6Packages.qtdeclarative
-    # qt6Packages.qtmultimedia
+    qt6Packages.qtsvg
+    qt6.qtimageformats
+    qt6.qtmultimedia
+    qt6.qtdeclarative
+    qt6.qt5compat
   ];
 
   # https://devenv.sh/languages/
