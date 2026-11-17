@@ -37,7 +37,7 @@ in
             wireshark
             multimedia-production
             devenv
-            hermes-agent
+            # hermes-agent
             scarlett2-firmware
             nmap
             gparted
@@ -50,6 +50,7 @@ in
             llama-cpp
             opencode
             openspec
+            ventoy
           ];
 
       environment.systemPackages = with pkgs; [

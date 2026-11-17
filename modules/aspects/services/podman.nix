@@ -7,7 +7,7 @@ in
     virtualisation = {
       containers = {
         enable = true;
-        registries.search = [ "docker.io" ];
+        registries.settings.registries.search.registries = [ "docker.io" ];
       };
       podman = {
         enable = true;
