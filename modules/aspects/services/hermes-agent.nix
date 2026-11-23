@@ -27,8 +27,10 @@ in
       ];
       settings = {
         model = {
-          default = "Llama-cpp";
-          base_url = "http//localhost:8080/v1";
+          default = "Qwen3.6-35B-A3B-IsValorum";
+          provider = "llamacpp";
+          base_url = "http://127.0.0.1:3399/v1";
+          api_key = "1234...";
         };
         display = {
           compact = true;

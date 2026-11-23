@@ -8,11 +8,11 @@ in
       { pkgs, ... }:
       {
         nixpkgs.config.allowUnfree = true;
-        nixpkgs.config.permittedInsecurePackages = with pkgs; [
-          ventoy-full-gtk
+        nixpkgs.config.permittedInsecurePackages = [
+          "ventoy-1.1.18"
         ];
         environment.systemPackages = with pkgs; [
-          ventoy-full-gtk
+          ventoy-full
         ];
       };
     homeManager =
@@ -20,10 +20,10 @@ in
       {
         nixpkgs.config.allowUnfree = true;
         nixpkgs.config.permittedInsecurePackages = [
-          "ventoy-gtk3-1.1.17"
+          "ventoy-1.1.18"
         ];
         home.packages = with pkgs; [
-          ventoy-full-gtk
+          ventoy-full
         ];
       };
   };

@@ -47,6 +47,7 @@ in
           opencode
           llama-cpp
           openspec
+          ventoy
         ];
     home = {
       stateVersion = "26.11";

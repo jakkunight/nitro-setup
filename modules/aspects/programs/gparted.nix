@@ -6,6 +6,20 @@ in
   den.aspects.${feature}.nixos =
     { pkgs, ... }:
     {
-      environment.systemPackages = with pkgs; [ gparted ];
+      boot.supportedFilesystems = [
+        "exfat"
+        "btrfs"
+        "ntfs"
+        "xfs"
+      ];
+      environment.systemPackages = with pkgs; [
+        exfatprogs
+        btrfs-progs
+        ntfsprogs
+        xfsprogs
+        smartmontools
+        gptfdisk
+        gparted
+      ];
     };
 }

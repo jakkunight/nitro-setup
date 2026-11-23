@@ -55,7 +55,7 @@
                 latest-kernel
                 locale
                 tlp
-                vmware
+                # vmware
                 zram
                 kanagawa-theme
                 haveged
@@ -81,7 +81,7 @@
         ];
 
         environment.systemPackages = with pkgs; [
-          gparted-full
+          gparted
           helix
           yazi
           btop-cuda

@@ -37,7 +37,7 @@ in
             wireshark
             multimedia-production
             devenv
-            # hermes-agent
+            hermes-agent
             scarlett2-firmware
             nmap
             gparted
@@ -63,7 +63,16 @@ in
         netscanner
         netscan
         droidcam
-        termusic
+        # Patched termusic
+        # (termusic.overrideAttrs (old: {
+        #   patches = (old.patches or [ ]) ++ [
+        #     (pkgs.fetchpatch {
+        #       # Fetch the patch at a specific commit.
+        #       url = "https://github.com/tramhao/termusic/commit/bce481621dc628043351f2d69489251f2959491d.patch";
+        #       hash = "sha256-TEC0dK9LTZCgop8YQNLb0iG4veTPtOyE/vMKWK7kFcs=";
+        #     })
+        #   ];
+        # }))
       ];
 
       environment.sessionVariables = {
