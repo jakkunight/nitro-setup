@@ -8,7 +8,9 @@
     nixpkgs-stable.url = "github:NixOS/nixpkgs/26.05";
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
-    den.url = "github:denful/den";
+    den = {
+      url = "github:denful/den";
+    };
     # all other inputs your flake needs, like nixpkgs.
     home-manager = {
       url = "github:nix-community/home-manager/";
@@ -57,7 +59,7 @@
     hyprland = {
       url = "github:hyprwm/Hyprland";
     };
-    serpantinum.url = "github:ilyamiro/serpantinum";
+    # serpantinum.url = "github:ilyamiro/serpantinum";
     # hyprland-plugins = {
     #   url = "github:hyprwm/hyprland-plugins";
     #   inputs.hyprland.follows = "hyprland";
@@ -87,9 +89,9 @@
     #   url = "github:jakkunight/hyprglass";
     #   inputs.hyprland.follows = "hyprland";
     # };
-    oracle-database = {
-      url = "github:drupol/nix-oracle-db";
-    };
+    # oracle-database = {
+    #   url = "github:drupol/nix-oracle-db";
+    # };
     yorha-grub-theme = {
       url = "github:jakkunight/yorha-grub-theme";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -100,10 +102,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     treefmt-nix.url = "github:numtide/treefmt-nix/";
-    oisd = {
-      url = "https://big.oisd.nl/domainswild";
-      flake = false;
-    };
+    # oisd = {
+    #   url = "https://big.oisd.nl/domainswild";
+    #   flake = false;
+    # };
     # llama-cpp-turboquant = {
     #   url = "github:TheTom/llama-cpp-turboquant";
     # };
@@ -113,9 +115,23 @@
     scarlett2-firmware-nix = {
       url = "github:jakkunight/scarlett2-firmware-nix";
     };
+    sekai-pop-shell = {
+      url = "path:./modules/packages/sekai-pop-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.stylix.follows = "stylix";
+    };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
     };
   };
-  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
+  outputs =
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } (
+      # modules/packages/sekai-pop-shell is a standalone flake: its internal .nix
+      # files are not flake-parts modules, so keep import-tree out of that subtree.
+      (inputs.import-tree.filterNot (
+        p: builtins.match ".*/packages/sekai-pop-shell/.*" p != null
+      ) ./modules)
+    );
 }
