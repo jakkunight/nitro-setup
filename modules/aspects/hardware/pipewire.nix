@@ -15,7 +15,7 @@ in
           package = pkgs.wireplumber;
         };
         pulse.enable = true;
-        jack.enable = true;
+        # JACK is not enabled; use pkgs.pipewire.jack (pw-jack) if needed.
         alsa.enable = true;
         alsa.support32Bit = true;
         # For low-latency

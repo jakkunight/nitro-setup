@@ -16,6 +16,8 @@ in
       {
         programs.nushell = {
           enable = true;
+          # Keep the pre-26.11 behaviour (do not import session variables).
+          loadSessionVariables = false;
         };
       };
   };

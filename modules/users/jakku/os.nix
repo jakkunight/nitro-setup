@@ -37,7 +37,6 @@ in
             wireshark
             multimedia-production
             devenv
-            hermes-agent
             scarlett2-firmware
             nmap
             gparted
@@ -47,7 +46,6 @@ in
             anydesk
             handy
             wtype
-            llama-cpp
             opencode
             openspec
             ventoy

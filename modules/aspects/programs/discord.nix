@@ -9,8 +9,8 @@ in
       {
         environment.systemPackages = with pkgs; [
           # discord-canary
-          # discord
-          discord-ptb
+          discord
+          # discord-ptb
         ];
       };
     homeManager =
@@ -19,8 +19,8 @@ in
         programs.discord = {
           enable = true;
           # package = pkgs.discord-canary;
-          # package = pkgs.discord;
-          package = pkgs.discord-ptb;
+          package = pkgs.discord;
+          # package = pkgs.discord-ptb;
         };
       };
   };

@@ -47,6 +47,7 @@ in
           obs-studio-nvidia
           opencode
           llama-cpp
+          hermes-agent
           openspec
           ventoy
         ];

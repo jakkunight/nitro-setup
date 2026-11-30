@@ -5,11 +5,12 @@ in
 {
   den.aspects.${feature} = {
     nixos =
-      { pkgs, config, ... }:
+      { pkgs, ... }:
       {
         nixpkgs.config.allowUnfree = true;
         environment.systemPackages = with pkgs; [
-          (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
+          # (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
+          llama-cpp-cuda
           llmfit
         ];
         # services = {
@@ -23,14 +24,51 @@ in
         # };
       };
     homeManager =
-      { pkgs, ... }:
+      {
+        pkgs,
+        config,
+        lib,
+        ...
+      }:
+      let
+        # llamaCpp = inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda;
+        modelsPresetFile = "${config.home.homeDirectory}/.models/models.ini";
+      in
       {
         nixpkgs.config.allowUnfree = true;
         home.packages = with pkgs; [
-          (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
+          # llamaCpp
+          llama-cpp-cuda
           llmfit
         ];
+
+        systemd.user.services.llama-cpp = {
+          Unit = {
+            Description = "llama.cpp HTTP server";
+            After = [ "default.target" ];
+          };
+          Install.WantedBy = [ "default.target" ];
+          Service = {
+            ExecStart = lib.escapeShellArgs [
+              # (lib.getExe' llamaCpp "llama-server")
+              (lib.getExe' pkgs.llama-cpp-cuda "llama-server")
+              "--host"
+              "127.0.0.1"
+              "--port"
+              "3399"
+              "--api-key"
+              "1234..."
+              "--models-preset"
+              modelsPresetFile
+              "--models-autoload"
+              "--models-max"
+              "1"
+            ];
+            WorkingDirectory = config.home.homeDirectory;
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+        };
       };
   };
-
 }

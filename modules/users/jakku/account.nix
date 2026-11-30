@@ -23,6 +23,7 @@ in
           "audio"
         ];
         uid = 1000;
+        linger = true;
         initialPassword = user;
       };
     };

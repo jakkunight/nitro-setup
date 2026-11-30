@@ -11,6 +11,15 @@
 
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];
 
+  # Users contribute host-level config (their `nixos` aspect) and what they
+  # provide to their hosts. Include both batteries explicitly on every host
+  # and opt out of den's transition defaults (which end 2027-01-01).
+  den.schema.host.includes = [
+    den.batteries.user-aspects
+    den.batteries.mutual-provider
+  ];
+  den.migrations.user-host-content.acknowledged = true;
+
   den.default = {
     includes = [
       den.batteries.define-user
