@@ -63,8 +63,9 @@
                 # SekaiPop supplies the shell; keep the base compositor support
                 # that nightmare-desktop used to bring (programs.hyprland with
                 # UWSM/xwayland/cachix, plus the NVIDIA graphics bits).
-                hyprland
-                hyprland-nvidia
+                # hyprland
+                # hyprland-nvidia
+                nightmare-desktop
                 sshd
                 wireguard-nitro-server
                 tailscale
@@ -103,10 +104,10 @@
   # qualified aspect, and germain/ballade/sophie are untouched.
   den.aspects."jakku@nitro" = {
     includes = [
-      den.aspects.sekai-pop-shell
-      den.aspects.sekaipop-hyprland
-      den.aspects.sekaipop-stylix-palette
-      den.aspects."zen-browser"
+      # den.aspects.sekai-pop-shell
+      # den.aspects.sekaipop-hyprland
+      # den.aspects.sekaipop-stylix-palette
+      # den.aspects."zen-browser"
     ];
 
     homeManager = {

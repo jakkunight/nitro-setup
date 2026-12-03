@@ -33,6 +33,7 @@ in
           # Host-specific desktop layers (nightmare-desktop, swaync and
           # SekaiPop) are scoped to jakku@nitro only, through the qualified
           # aspect in hosts/nitro.nix -- not in this shared jakku aspect.
+          nightmare-desktop
           kde
           libreoffice
           nightmare-helix
