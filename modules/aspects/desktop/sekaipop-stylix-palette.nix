@@ -39,9 +39,16 @@ in
       #   base0F          pink, vivid and far from blue -> B (distinct accent)
       #   base05          light foreground -> keeps the five-stop lightness spread
       # Result for the current palette: border #2b2b3b, A #7e9cd8, B #d27e99.
-      slots = [ "base00" "base01" "base0D" "base0F" "base05" ];
+      slots = [
+        "base00"
+        "base01"
+        "base0D"
+        "base0F"
+        "base05"
+      ];
 
-      hex = key:
+      hex =
+        key:
         let
           raw = palette.${key} or (throw "sekaipop: Stylix palette has no colour named '${key}'");
           cleaned = lib.toLower (lib.removePrefix "#" (toString raw));
@@ -63,9 +70,15 @@ in
       # Stylix-derived defaults. settings.json is deliberately NOT managed here
       # (it stays a real, user-writable file), and no Stylix target is disabled.
       xdg.stateFile = {
-        "sekaipop/custom-palette" = { text = csv + "\n"; };
-        "sekaipop/theme" = { text = "custom\n"; };
-        "sekaipop/dark" = { text = dark + "\n"; };
+        "sekaipop/custom-palette" = {
+          text = csv + "\n";
+        };
+        "sekaipop/theme" = {
+          text = "custom\n";
+        };
+        "sekaipop/dark" = {
+          text = dark + "\n";
+        };
       };
     };
 }

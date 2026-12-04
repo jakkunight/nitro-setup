@@ -9,8 +9,8 @@ in
       {
         nixpkgs.config.allowUnfree = true;
         environment.systemPackages = with pkgs; [
-          # (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
-          llama-cpp-cuda
+          (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
+          # llama-cpp-cuda
           llmfit
         ];
         # services = {
@@ -38,7 +38,8 @@ in
         nixpkgs.config.allowUnfree = true;
         home.packages = with pkgs; [
           # llamaCpp
-          llama-cpp-cuda
+          (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda)
+          # llama-cpp-cuda
           llmfit
         ];
 
@@ -51,7 +52,7 @@ in
           Service = {
             ExecStart = lib.escapeShellArgs [
               # (lib.getExe' llamaCpp "llama-server")
-              (lib.getExe' pkgs.llama-cpp-cuda "llama-server")
+              (lib.getExe' (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda) "llama-server")
               "--host"
               "127.0.0.1"
               "--port"
