@@ -7,12 +7,12 @@ in
     nixos =
       { pkgs, ... }:
       {
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyodark-terminal.yaml";
+        stylix.base16Scheme = ../schemes/tokyodark-terminal.yaml;
       };
     homeManager =
       { pkgs, ... }:
       {
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyodark-terminal.yaml";
+        stylix.base16Scheme = ../schemes/tokyodark-terminal.yaml;
       };
   };
 

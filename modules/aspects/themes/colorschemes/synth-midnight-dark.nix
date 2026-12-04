@@ -7,12 +7,12 @@ in
     nixos =
       { pkgs, ... }:
       {
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/synth-midnight-dark.yaml";
+        stylix.base16Scheme = ../schemes/synth-midnight-dark.yaml;
       };
     homeManager =
       { pkgs, ... }:
       {
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/synth-midnight-dark.yaml";
+        stylix.base16Scheme = ../schemes/synth-midnight-dark.yaml;
       };
   };
 

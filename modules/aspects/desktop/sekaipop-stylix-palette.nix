@@ -5,20 +5,13 @@ in
   den.aspects.${feature}.homeManager =
     { config, lib, ... }:
     let
-      # Stylix installs this exact JSON as ~/.config/stylix/palette.json. Reading
-      # its store source (when already present) means SekaiPop is fed precisely
-      # the file Stylix wrote, not a separately declared copy of the scheme. The
-      # fallback is the pure `config.lib.stylix.colors.withHashtag` value from
-      # which that JSON is generated, so a fresh eval on a machine that has not
-      # built the palette file yet still produces identical colours (no impure
-      # dependency on a built store path).
-      paletteFile = config.xdg.configFile."stylix/palette.json" or null;
-      paletteSource = if paletteFile == null then null else paletteFile.source or null;
-      palette =
-        if paletteSource != null && builtins.pathExists paletteSource then
-          builtins.fromJSON (builtins.readFile paletteSource)
-        else
-          config.lib.stylix.colors.withHashtag;
+      # Colours come straight from Stylix's evaluated scheme, never from the
+      # generated ~/.config/stylix/palette.json derivation: `builtins.pathExists`
+      # on a derivation *realises* (builds) it during evaluation, which makes
+      # evaluation impure and breaks `nix flake check --no-build` on a cold store
+      # ("path '<drv>.drv' is not valid"). palette.json is rendered from this very
+      # attribute set anyway, so the values are identical.
+      palette = config.lib.stylix.colors.withHashtag;
 
       # Base16 -> SekaiPop mapping.
       #

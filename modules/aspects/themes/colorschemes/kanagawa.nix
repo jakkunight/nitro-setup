@@ -49,14 +49,14 @@ in
       { pkgs, ... }:
       {
         # stylix.base16Scheme = theme;
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/kanagawa.yaml";
+        stylix.base16Scheme = ../schemes/kanagawa.yaml;
       };
     homeManager =
       { lib, pkgs, ... }:
       {
         # stylix.base16Scheme = theme;
         # programs.helix.settings.theme = lib.mkForce "kanagawa";
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/kanagawa.yaml";
+        stylix.base16Scheme = ../schemes/kanagawa.yaml;
       };
   };
 
