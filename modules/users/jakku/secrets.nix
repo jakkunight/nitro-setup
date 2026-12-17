@@ -22,23 +22,33 @@ in
           keyFile = "/home/${user}/.config/sops/age/keys.txt";
           generateKey = false;
         };
-        secrets = builtins.listToAttrs (
-          map
-            (x: {
-              name = x;
-              value = {
-                owner = user;
-              };
-            })
-            [
-              "andescada/vpn_subnet_1"
-              "andescada/vpn_subnet_2"
-              "andescada/gateway_address"
-              "andescada/psk"
-              "andescada/username"
-              "andescada/password"
-            ]
-        );
+        secrets =
+          builtins.listToAttrs (
+            map
+              (x: {
+                name = x;
+                value = {
+                  owner = user;
+                };
+              })
+              [
+                "andescada/vpn_subnet_1"
+                "andescada/vpn_subnet_2"
+                "andescada/gateway_address"
+                "andescada/psk"
+                "andescada/username"
+                "andescada/password"
+              ]
+          )
+          // {
+            "hermes-telegram-env" = {
+              sopsFile = ./hermes-telegram.env;
+              format = "dotenv";
+              key = "";
+              owner = user;
+              mode = "0400";
+            };
+          };
       };
     };
 }

@@ -19,6 +19,8 @@ in
       services.hermes-agent = {
         enable = true;
         gateway.enable = true;
+        # Decrypted by sops-nix on the host; never embed bot credentials in Nix.
+        environmentFiles = [ "/run/secrets/hermes-telegram-env" ];
         extraDependencyGroups = [
           "messaging"
           "matrix"
@@ -32,9 +34,9 @@ in
         ];
         settings = {
           model = {
-            default = "Qwen3.6-35B-A3B-IsValorum";
-            provider = "llamacpp";
-            base_url = "http://127.0.0.1:3399/v1";
+            default = "Qwen4-35B-A3B-micro-IsValorum";
+            provider = "custom";
+            base_url = "http://localhost:3399/v1";
             api_key = "1234...";
           };
           display = {

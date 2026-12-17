@@ -54,7 +54,7 @@ in
               # (lib.getExe' llamaCpp "llama-server")
               (lib.getExe' (inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda) "llama-server")
               "--host"
-              "127.0.0.1"
+              "localhost"
               "--port"
               "3399"
               "--api-key"
