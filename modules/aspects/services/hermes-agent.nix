@@ -33,6 +33,11 @@ in
           portaudio
         ];
         settings = {
+          agent = {
+            disabled_toolsets = [
+              "code_execution"
+            ];
+          };
           model = {
             default = "Qwen4-35B-A3B-micro-IsValorum";
             provider = "custom";
