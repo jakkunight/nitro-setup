@@ -80,5 +80,6 @@ in
       nix.settings = {
         trusted-users = [ "${user}" ];
       };
+      home-manager.backupFileExtension = "bak";
     };
 }

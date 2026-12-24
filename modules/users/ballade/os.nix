@@ -36,7 +36,6 @@ in
       home-manager = {
         useGlobalPkgs = false;
         useUserPackages = false;
-        backupFileExtension = "backup";
       };
 
       environment.sessionVariables = {

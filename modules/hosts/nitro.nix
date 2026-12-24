@@ -7,9 +7,8 @@
 }:
 {
   den.hosts.x86_64-linux.nitro.users = {
-    jakku = {
-      classes = [ "user" ];
-    };
+    jakku = { };
+    # Test account: no Home-Manager configuration, deliberately plain.
     manechka = {
       classes = [ "user" ];
     };
@@ -75,7 +74,7 @@
           )
           ++ [
             (import ../_lib/disko-simple-no-swap.nix { inherit inputs; } {
-              device = lib.mkDefault "/dev/nvme0n1";
+              device = "/dev/nvme0n1";
               deviceName = "nitro";
             })
           ];
@@ -125,9 +124,7 @@
     };
   };
 
-  den.hosts.x86_64-linux.nitro-offline-installer.users.jakku = {
-    classes = [ "user" ];
-  };
+  den.hosts.x86_64-linux.nitro-offline-installer.users.jakku = { };
 
   den.aspects.nitro-offline-installer = {
     includes = [ den.aspects.nitro ];

@@ -8,9 +8,7 @@
 {
   den.hosts.x86_64-linux.germain.users = {
     ballade = { };
-    jakku = {
-      classes = [ "user" ];
-    };
+    jakku = { };
   };
 
   den.aspects.germain = {
@@ -73,9 +71,7 @@
 
   den.hosts.x86_64-linux.germain-offline-installer.users = {
     ballade = { };
-    jakku = {
-      classes = [ "user" ];
-    };
+    jakku = { };
   };
 
   den.aspects.germain-offline-installer = {
