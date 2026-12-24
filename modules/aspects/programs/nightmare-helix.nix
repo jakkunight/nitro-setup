@@ -46,6 +46,12 @@ in
         markdown-oxide
         tailwindcss-language-server
       ];
+      xdg.configFile = {
+        "helix/runtime/queries/arduino/highlights.scm".text = "; inherits: cpp\n";
+        "helix/runtime/queries/arduino/indents.scm".text = "; inherits: cpp\n";
+        "helix/runtime/queries/arduino/injections.scm".text = "; inherits: cpp\n";
+        "helix/runtime/queries/arduino/textobjects.scm".text = "; inherits: cpp\n";
+      };
       programs.helix = {
         defaultEditor = true;
         settings = {
@@ -330,6 +336,25 @@ in
               language-servers = [
                 "scls"
                 "qmlls"
+              ];
+            }
+            {
+              name = "arduino";
+              scope = "source.arduino";
+              grammar = "cpp";
+              auto-format = true;
+              file-types = [ "ino" ];
+              comment-tokens = "//";
+              block-comment-tokens = {
+                start = "/*";
+                end = "*/";
+              };
+              indent = {
+                tab-width = 2;
+                unit = "  ";
+              };
+              language-servers = [
+                "scls"
               ];
             }
           ];
