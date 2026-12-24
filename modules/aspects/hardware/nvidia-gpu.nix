@@ -36,7 +36,7 @@ in
         nvidiaSettings = true;
 
         # Keep the persistence daemon available.
-        nvidiaPersistenced = true;
+        # nvidiaPersistenced = true;
 
         # Enable suspend/resume VRAM preservation.
         powerManagement.enable = true;
